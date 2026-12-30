@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG Pixel Art Studio — LPC-Style Sprite & Asset Generator (104 Aset)</title>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --panel: #151b24;
+      --panel-alt: #1b222e;
+      --border: #2a3444;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-bg: #1b3252;
+      --green: #2ea043;
+      --green-h: #3fb950;
+      --purple: #8957e5;
+      --purple-h: #a371f7;
+      --amber: #d29922;
+      --amber-h: #e3b341;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s, border-color 0.14s, transform 0.06s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-purple { background: var(--purple); }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-h); }
+
+    .btn-green { background: var(--green); }
+    .btn-green:hover:not(:disabled) { background: var(--green-h); }
+
+    .btn-amber { background: #9e6a03; border-color: var(--amber); }
+    .btn-amber:hover:not(:disabled) { background: var(--amber); color: #0c1017; }
+
+    .btn-blue { background: #1f6feb; }
+    .btn-blue:hover:not(:disabled) { background: #388bfd; }
+
+    .btn-ghost {
+      background: var(--panel-alt);
+      border-color: var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-ghost.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1040px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* LPC Left Browser */
+    .search-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .asset-list {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .asset-item {
+      padding: 7px 10px;
+      border-bottom: 1px solid #1c222c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      transition: background 0.1s;
+    }
+    .asset-item:last-child { border-bottom: none; }
+    .asset-item:hover { background: #19212d; }
+    .asset-item.active {
+      background: var(--accent-bg);
+      border-left: 3px solid var(--accent);
+    }
+
+    .asset-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .asset-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .control-group.full { grid-column: span 2; }
+    .control-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    select:focus { border-color: var(--accent); }
+
+    .color-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    input[type="color"] {
+      width: 42px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-row input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Right Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .asset-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .asset-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #79c0ff;
+    }
+    .asset-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1280px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .checkerboard {
+      background-color: #1f2530;
+      background-image:
+        linear-gradient(45deg, #2a3240 25%, transparent 25%),
+        linear-gradient(-45deg, #2a3240 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a3240 75%),
+        linear-gradient(-45deg, transparent 75%, #2a3240 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .bg-dungeon { background: radial-gradient(circle at 50% 60%, #2a2238 0%, #110e19 100%); }
+    .bg-grass   { background: linear-gradient(180deg, #21382a 0%, #16261d 100%); }
+    .bg-desert  { background: linear-gradient(180deg, #4b3822 0%, #2b1f12 100%); }
+    .bg-snow    { background: linear-gradient(180deg, #324a5e 0%, #1c2c3a 100%); }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .preview-stage {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    #previewCanvas {
+      width: 192px;
+      height: 192px;
+    }
+
+    .anim-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .anim-tabs .full { grid-column: span 2; }
+
+    .playback-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .playback-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .sheet-holder {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 0;
+    }
+    .sheet-wrapper {
+      position: relative;
+      display: inline-block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    #sheetCanvas {
+      width: 512px;
+      max-width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+    #gridOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1c2430;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🛡️ RPG Pixel Art Studio — LPC Modular Asset Generator</h1>
+      <p>104 Aset Resmi (`monsters`, `weapons`, `armors`, `items`, `pets`, `mounts`) • 32×32 / 64×64 / 96×96 / 128×128 • Transparan Alpha=0</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnRandom" class="btn-purple">🎲 Randomize</button>
+      <button id="btnDownloadPng" class="btn-green">⬇ Download PNG</button>
+      <button id="btnDownloadZipSingle" class="btn-blue">🗜 ZIP Animasi Terpisah</button>
+      <button id="btnDownloadZipAll" class="btn-amber">📦 Download SEMUA (104 Aset ZIP)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT SIDEBAR: LPC CATEGORY & ASSET BROWSER -->
+    <aside class="card">
+      <h2 class="card-title">
+        Katalog Aset (104 File)
+        <span id="countBadge" style="color:var(--accent);font-size:0.76rem;">104</span>
+      </h2>
+
+      <input type="text" id="searchInput" class="search-box" placeholder="Cari aset (mis. slime, excalibur, kristal, bos)..." />
+
+      <div class="cat-tabs" id="catTabs">
+        <button class="btn-ghost active" data-cat="all">Semua (104)</button>
+        <button class="btn-ghost" data-cat="monsters">Monster (22)</button>
+        <button class="btn-ghost" data-cat="weapons">Senjata (32)</button>
+        <button class="btn-ghost" data-cat="armors">Armor (20)</button>
+        <button class="btn-ghost" data-cat="items">Item (24)</button>
+        <button class="btn-ghost" data-cat="pets">Pet (3)</button>
+        <button class="btn-ghost" data-cat="mounts">Mount (3)</button>
+      </div>
+
+      <div class="asset-list" id="assetList"></div>
+
+      <h2 class="card-title" style="margin-top:4px;">
+        Parameter Modular & Resolusi
+        <button id="btnResetAssetColors" class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;">Reset Default</button>
+      </h2>
+
+      <div class="control-grid">
+        <div class="control-group full">
+          <label for="frameSizeSelect">Ukuran Frame / Resolusi Piksel</label>
+          <select id="frameSizeSelect">
+            <option value="32">32×32 px (Icon / Compact Retro • Sheet 128×128)</option>
+            <option value="64" selected>64×64 px (Standar Monster/Pet/Mount • Sheet 256×256)</option>
+            <option value="96">96×96 px (World Boss Besar • Sheet 384×384)</option>
+            <option value="128">128×128 px (World Boss HD • Sheet 512×512)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="bodyColorPicker">Warna Utama</label>
+          <div class="color-row">
+            <input type="color" id="bodyColorPicker" value="#48c76e" />
+            <span id="bodyHexText" style="font-size:0.76rem;font-family:monospace;color:var(--muted);">#48c76e</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="accentColorPicker">Warna Aksen / Mata</label>
+          <div class="color-row">
+            <input type="color" id="accentColorPicker" value="#ffd541" />
+            <span id="accentHexText" style="font-size:0.76rem;font-family:monospace;color:var(--muted);">#ffd541</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="accessorySelect">Aksesori Kepala (Makhluk)</label>
+          <select id="accessorySelect">
+            <option value="auto">Default Aset</option>
+            <option value="none">Kosong</option>
+            <option value="horns">Tanduk</option>
+            <option value="crown">Mahkota</option>
+            <option value="helmet">Helm</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="weaponOverrideSelect">Senjata (Makhluk)</label>
+          <select id="weaponOverrideSelect">
+            <option value="auto">Default Aset</option>
+            <option value="none">Kosong</option>
+            <option value="sword">Pedang</option>
+            <option value="staff">Tongkat Api</option>
+            <option value="claws">Cakar</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleOutline" checked />
+        Outline Gelap 1px & 3-Tone Shading 16-Bit
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleGrid" checked />
+        Tampilkan Grid 4×4 & Label Animasi (Preview)
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleAutoBatch" checked />
+        Auto-Size saat Batch ZIP (Boss 96px, Monster/Pet/Mount 64px, Item/Gear 32px)
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleSepBatch" checked />
+        Sertakan Folder Animasi Terpisah di Batch ZIP
+      </label>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <section class="workspace">
+      <div class="asset-banner">
+        <div>
+          <div class="asset-path" id="bannerPath">public/assets/monsters/slime_hijau.png</div>
+          <div class="asset-meta" id="bannerMeta">Kota 1 • Sprite Sheet 4×4 (256×256 px) • Transparan RGBA</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-ghost" data-quick-size="32">32×32</button>
+          <button class="btn-ghost active" data-quick-size="64">64×64</button>
+          <button class="btn-ghost" data-quick-size="96">96×96</button>
+          <button class="btn-ghost" data-quick-size="128">128×128</button>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <!-- LIVE PREVIEW -->
+        <div class="card">
+          <h2 class="card-title">
+            Preview Real-Time
+            <span id="frameBadge" style="color:var(--accent);font-size:0.74rem;">Idle • 1/4</span>
+          </h2>
+
+          <div id="previewStage" class="preview-stage checkerboard">
+            <canvas id="previewCanvas" class="pixelated" width="64" height="64"></canvas>
+          </div>
+
+          <div class="anim-tabs" id="animTabs">
+            <button class="btn-ghost active" data-anim="0">R1: Idle</button>
+            <button class="btn-ghost" data-anim="1">R2: Walk</button>
+            <button class="btn-ghost" data-anim="2">R3: Attack</button>
+            <button class="btn-ghost" data-anim="3">R4: Hurt/Die</button>
+            <button class="btn-ghost full" data-anim="cycle">▶ Putar Semua Siklus</button>
+          </div>
+
+          <div class="playback-row">
+            <button id="btnPlayPause" class="btn-ghost" style="min-width:72px;">⏸ Pause</button>
+            <label for="fpsRange">FPS: <span id="fpsVal">7</span></label>
+            <input type="range" id="fpsRange" min="3" max="14" value="7" />
+          </div>
+
+          <div class="playback-row">
+            <span>Latar:</span>
+            <button class="btn-ghost active" data-bg="checkerboard">Transparan</button>
+            <button class="btn-ghost" data-bg="bg-dungeon">Dungeon</button>
+            <button class="btn-ghost" data-bg="bg-grass">Hutan</button>
+            <button class="btn-ghost" data-bg="bg-desert">Gurun</button>
+            <button class="btn-ghost" data-bg="bg-snow">Salju</button>
+          </div>
+        </div>
+
+        <!-- SPRITE SHEET / ICON CANVAS -->
+        <div class="card">
+          <h2 class="card-title">
+            Hasil Render Canvas
+            <span id="sheetDimBadge" style="font-size:0.74rem;color:var(--muted);">256×256 px</span>
+          </h2>
+
+          <div class="sheet-holder">
+            <div class="sheet-wrapper checkerboard">
+              <canvas id="sheetCanvas" class="pixelated" width="256" height="256"></canvas>
+              <canvas id="gridOverlay" width="512" height="512"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="statusToast" class="status-toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. COMPLETE 104-ASSET MANIFEST (EXACT FILENAMES & FOLDERS)
+      // ============================================================
+      const ASSETS = [
+        // --- MONSTERS (22) ---
+        { id: "slime_hijau.png", cat: "monsters", dir: "monsters", label: "Kota 1", animated: true, arch: "slime", body: "#44c767", accent: "#ffe047", acc: "none", wpn: "none" },
+        { id: "serigala_liar.png", cat: "monsters", dir: "monsters", label: "Kota 1", animated: true, arch: "wolf", body: "#8c6d53", accent: "#ff9b3d", acc: "none", wpn: "none" },
+        { id: "goblin_hutan.png", cat: "monsters", dir: "monsters", label: "Kota 2", animated: true, arch: "goblin", body: "#5ca647", accent: "#ff4757", acc: "none", wpn: "sword" },
+        { id: "bayangan_gelap.png", cat: "monsters", dir: "monsters", label: "Kota 2", animated: true, arch: "phantom", body: "#3c285e", accent: "#ea4cff", acc: "none", wpn: "claws" },
+        { id: "kalajengking_pasir.png", cat: "monsters", dir: "monsters", label: "Kota 3", animated: true, arch: "scorpion", body: "#cf9342", accent: "#ff3f34", acc: "none", wpn: "none" },
+        { id: "golem_pasir.png", cat: "monsters", dir: "monsters", label: "Kota 3", animated: true, arch: "golem", body: "#c49c62", accent: "#ffd32a", acc: "none", wpn: "none" },
+        { id: "serigala_es.png", cat: "monsters", dir: "monsters", label: "Kota 4", animated: true, arch: "ice_wolf", body: "#78c8f0", accent: "#3ef3ff", acc: "none", wpn: "none" },
+        { id: "yeti_salju.png", cat: "monsters", dir: "monsters", label: "Kota 4", animated: true, arch: "yeti", body: "#d9ecf5", accent: "#45d9ff", acc: "horns", wpn: "none" },
+        { id: "iblis_api.png", cat: "monsters", dir: "monsters", label: "Kota 5", animated: true, arch: "demon", body: "#d43d35", accent: "#ffe147", acc: "horns", wpn: "staff" },
+        { id: "naga_kecil.png", cat: "monsters", dir: "monsters", label: "Kota 5", animated: true, arch: "dragon", body: "#cf4236", accent: "#ffc312", acc: "horns", wpn: "none" },
+        { id: "world_boss_kota_2.png", cat: "monsters", dir: "monsters", label: "World Boss Kota 2 (96/128px)", animated: true, arch: "dark_dragon", body: "#32244a", accent: "#d63aff", acc: "horns", wpn: "none", recSize: 96 },
+        { id: "goblin_labirin.png", cat: "monsters", dir: "monsters", label: "Dungeon Normal", animated: true, arch: "goblin", body: "#638a46", accent: "#ffd541", acc: "none", wpn: "sword" },
+        { id: "kepala_goblin.png", cat: "monsters", dir: "monsters", label: "Bos Normal", animated: true, arch: "goblin_boss", body: "#4f7a38", accent: "#ff3b3b", acc: "crown", wpn: "sword" },
+        { id: "orc_labirin.png", cat: "monsters", dir: "monsters", label: "Dungeon Elite", animated: true, arch: "orc", body: "#4b7d4b", accent: "#ff5c33", acc: "none", wpn: "sword" },
+        { id: "panglima_orc.png", cat: "monsters", dir: "monsters", label: "Bos Elite", animated: true, arch: "orc_boss", body: "#6e4242", accent: "#ffb833", acc: "helmet", wpn: "sword" },
+        { id: "ksatria_bayangan.png", cat: "monsters", dir: "monsters", label: "Dungeon Mythic", animated: true, arch: "knight", body: "#474d66", accent: "#6b9eff", acc: "helmet", wpn: "sword" },
+        { id: "raja_bayangan.png", cat: "monsters", dir: "monsters", label: "Bos Mythic", animated: true, arch: "shadow_king", body: "#352e52", accent: "#c75cff", acc: "crown", wpn: "sword" },
+        { id: "iblis_jurang.png", cat: "monsters", dir: "monsters", label: "Dungeon Abyssal", animated: true, arch: "demon", body: "#59285e", accent: "#ff2e88", acc: "horns", wpn: "claws" },
+        { id: "penguasa_abyssal.png", cat: "monsters", dir: "monsters", label: "Bos Abyssal", animated: true, arch: "abyss_lord", body: "#3b173f", accent: "#ff3670", acc: "crown", wpn: "staff" },
+        { id: "penjaga_mini_tower.png", cat: "monsters", dir: "monsters", label: "Bos Mini Tower K2", animated: true, arch: "sentinel", body: "#96744c", accent: "#47f0ff", acc: "helmet", wpn: "sword" },
+        { id: "penjaga_menara.png", cat: "monsters", dir: "monsters", label: "Menara Lantai 1-999", animated: true, arch: "sentinel", body: "#b59d60", accent: "#ffe357", acc: "helmet", wpn: "sword" },
+        { id: "bos_menara.png", cat: "monsters", dir: "monsters", label: "Bos Menara x10", animated: true, arch: "tower_boss", body: "#e0b341", accent: "#61f7ff", acc: "crown", wpn: "sword" },
+
+        // --- WEAPONS (32) ---
+        { id: "crimson_greatsword.png", cat: "weapons", dir: "weapons", label: "Warrior - Rare", animated: false, arch: "wpn_sword", body: "#d93d4a", accent: "#ffd24d", tier: 3 },
+        { id: "dragon_slayer_blade.png", cat: "weapons", dir: "weapons", label: "Warrior - Epic", animated: false, arch: "wpn_dragonblade", body: "#c44536", accent: "#ffaa2b", tier: 4 },
+        { id: "excalibur_throne.png", cat: "weapons", dir: "weapons", label: "Warrior - Legendary", animated: false, arch: "wpn_excalibur", body: "#f0c948", accent: "#5ceeff", tier: 5 },
+        { id: "frost_crystal_staff.png", cat: "weapons", dir: "weapons", label: "Mage - Rare", animated: false, arch: "wpn_staff", body: "#62b5f0", accent: "#bdf7ff", tier: 3 },
+        { id: "inferno_grimoire.png", cat: "weapons", dir: "weapons", label: "Mage - Epic", animated: false, arch: "wpn_grimoire", body: "#b82e2e", accent: "#ffae33", tier: 4 },
+        { id: "astral_void_scepter.png", cat: "weapons", dir: "weapons", label: "Mage - Legendary", animated: false, arch: "wpn_scepter", body: "#733ed6", accent: "#6ef7ff", tier: 5 },
+        { id: "oak_blessing_wand.png", cat: "weapons", dir: "weapons", label: "Healer - Rare", animated: false, arch: "wpn_oakwand", body: "#8c5c38", accent: "#54e373", tier: 3 },
+        { id: "seraphim_harp_staff.png", cat: "weapons", dir: "weapons", label: "Healer - Epic", animated: false, arch: "wpn_harp", body: "#ebc049", accent: "#fff3a6", tier: 4 },
+        { id: "divine_light_relic.png", cat: "weapons", dir: "weapons", label: "Healer - Legendary", animated: false, arch: "wpn_relic", body: "#ffd954", accent: "#ffffff", tier: 5 },
+        { id: "iron_bastion_hammer.png", cat: "weapons", dir: "weapons", label: "Tank - Rare", animated: false, arch: "wpn_hammer", body: "#8c99ad", accent: "#ffd24d", tier: 3 },
+        { id: "obsidian_tower_shield.png", cat: "weapons", dir: "weapons", label: "Tank - Epic", animated: false, arch: "wpn_shield", body: "#45385c", accent: "#d45cff", tier: 4 },
+        { id: "titan_aegis_warhammer.png", cat: "weapons", dir: "weapons", label: "Tank - Legendary", animated: false, arch: "wpn_titan_hammer", body: "#e8b941", accent: "#4cefff", tier: 5 },
+
+        { id: "war_wpn_1.png", cat: "weapons", dir: "weapons", label: "Warrior Tier 1", animated: false, arch: "wpn_sword", body: "#9aa3b0", accent: "#a67546", tier: 1 },
+        { id: "war_wpn_2.png", cat: "weapons", dir: "weapons", label: "Warrior Tier 2", animated: false, arch: "wpn_sword", body: "#b8c7d9", accent: "#4785ff", tier: 2 },
+        { id: "war_wpn_3.png", cat: "weapons", dir: "weapons", label: "Warrior Tier 3", animated: false, arch: "wpn_sword", body: "#74b9ff", accent: "#ffd32a", tier: 3 },
+        { id: "war_wpn_4.png", cat: "weapons", dir: "weapons", label: "Warrior Tier 4", animated: false, arch: "wpn_dragonblade", body: "#e85d3f", accent: "#ffe057", tier: 4 },
+        { id: "war_wpn_5.png", cat: "weapons", dir: "weapons", label: "Warrior Tier 5", animated: false, arch: "wpn_excalibur", body: "#e056fd", accent: "#6bf7ff", tier: 5 },
+
+        { id: "mag_wpn_1.png", cat: "weapons", dir: "weapons", label: "Mage Tier 1", animated: false, arch: "wpn_staff", body: "#8c6239", accent: "#74b9ff", tier: 1 },
+        { id: "mag_wpn_2.png", cat: "weapons", dir: "weapons", label: "Mage Tier 2", animated: false, arch: "wpn_staff", body: "#5d7eb8", accent: "#48dbfb", tier: 2 },
+        { id: "mag_wpn_3.png", cat: "weapons", dir: "weapons", label: "Mage Tier 3", animated: false, arch: "wpn_staff", body: "#c44569", accent: "#ff9f43", tier: 3 },
+        { id: "mag_wpn_4.png", cat: "weapons", dir: "weapons", label: "Mage Tier 4", animated: false, arch: "wpn_scepter", body: "#8854d0", accent: "#f368e0", tier: 4 },
+        { id: "mag_wpn_5.png", cat: "weapons", dir: "weapons", label: "Mage Tier 5", animated: false, arch: "wpn_scepter", body: "#f7b731", accent: "#45aaf2", tier: 5 },
+
+        { id: "hea_wpn_1.png", cat: "weapons", dir: "weapons", label: "Healer Tier 1", animated: false, arch: "wpn_oakwand", body: "#876342", accent: "#7bed9f", tier: 1 },
+        { id: "hea_wpn_2.png", cat: "weapons", dir: "weapons", label: "Healer Tier 2", animated: false, arch: "wpn_oakwand", body: "#90a4ae", accent: "#2ed573", tier: 2 },
+        { id: "hea_wpn_3.png", cat: "weapons", dir: "weapons", label: "Healer Tier 3", animated: false, arch: "wpn_harp", body: "#ced6e0", accent: "#ffd32a", tier: 3 },
+        { id: "hea_wpn_4.png", cat: "weapons", dir: "weapons", label: "Healer Tier 4", animated: false, arch: "wpn_harp", body: "#f6b93b", accent: "#fff8a6", tier: 4 },
+        { id: "hea_wpn_5.png", cat: "weapons", dir: "weapons", label: "Healer Tier 5", animated: false, arch: "wpn_relic", body: "#ffd32a", accent: "#70ffff", tier: 5 },
+
+        { id: "tnk_wpn_1.png", cat: "weapons", dir: "weapons", label: "Tank Tier 1", animated: false, arch: "wpn_shield", body: "#9c6b43", accent: "#b2bec3", tier: 1 },
+        { id: "tnk_wpn_2.png", cat: "weapons", dir: "weapons", label: "Tank Tier 2", animated: false, arch: "wpn_shield", body: "#7f8fa6", accent: "#dcdde1", tier: 2 },
+        { id: "tnk_wpn_3.png", cat: "weapons", dir: "weapons", label: "Tank Tier 3", animated: false, arch: "wpn_hammer", body: "#636e72", accent: "#ffa502", tier: 3 },
+        { id: "tnk_wpn_4.png", cat: "weapons", dir: "weapons", label: "Tank Tier 4", animated: false, arch: "wpn_shield", body: "#b33939", accent: "#ffda79", tier: 4 },
+        { id: "tnk_wpn_5.png", cat: "weapons", dir: "weapons", label: "Tank Tier 5", animated: false, arch: "wpn_titan_hammer", body: "#48dbfb", accent: "#ffd32a", tier: 5 },
+
+        // --- ARMORS (20) ---
+        { id: "war_arm_1.png", cat: "armors", dir: "armors", label: "Warrior Tier 1", animated: false, arch: "arm_warrior", body: "#8c613e", accent: "#a4b0be", tier: 1 },
+        { id: "war_arm_2.png", cat: "armors", dir: "armors", label: "Warrior Tier 2", animated: false, arch: "arm_warrior", body: "#7e8c9e", accent: "#ced6e0", tier: 2 },
+        { id: "war_arm_3.png", cat: "armors", dir: "armors", label: "Warrior Tier 3", animated: false, arch: "arm_warrior", body: "#5983bd", accent: "#ffd32a", tier: 3 },
+        { id: "war_arm_4.png", cat: "armors", dir: "armors", label: "Warrior Tier 4", animated: false, arch: "arm_warrior", body: "#b83b3b", accent: "#ffb833", tier: 4 },
+        { id: "war_arm_5.png", cat: "armors", dir: "armors", label: "Warrior Tier 5", animated: false, arch: "arm_warrior", body: "#e8b938", accent: "#54f0ff", tier: 5 },
+
+        { id: "mag_arm_1.png", cat: "armors", dir: "armors", label: "Mage Tier 1", animated: false, arch: "arm_mage", body: "#5d6d85", accent: "#82ccdd", tier: 1 },
+        { id: "mag_arm_2.png", cat: "armors", dir: "armors", label: "Mage Tier 2", animated: false, arch: "arm_mage", body: "#3c6382", accent: "#60a3bc", tier: 2 },
+        { id: "mag_arm_3.png", cat: "armors", dir: "armors", label: "Mage Tier 3", animated: false, arch: "arm_mage", body: "#b33939", accent: "#ffbe76", tier: 3 },
+        { id: "mag_arm_4.png", cat: "armors", dir: "armors", label: "Mage Tier 4", animated: false, arch: "arm_mage", body: "#6c41a8", accent: "#f368e0", tier: 4 },
+        { id: "mag_arm_5.png", cat: "armors", dir: "armors", label: "Mage Tier 5", animated: false, arch: "arm_mage", body: "#322459", accent: "#5ef7ff", tier: 5 },
+
+        { id: "hea_arm_1.png", cat: "armors", dir: "armors", label: "Healer Tier 1", animated: false, arch: "arm_healer", body: "#c8d6c3", accent: "#55efc4", tier: 1 },
+        { id: "hea_arm_2.png", cat: "armors", dir: "armors", label: "Healer Tier 2", animated: false, arch: "arm_healer", body: "#dfe6e9", accent: "#2ecc71", tier: 2 },
+        { id: "hea_arm_3.png", cat: "armors", dir: "armors", label: "Healer Tier 3", animated: false, arch: "arm_healer", body: "#d2dae2", accent: "#ffd32a", tier: 3 },
+        { id: "hea_arm_4.png", cat: "armors", dir: "armors", label: "Healer Tier 4", animated: false, arch: "arm_healer", body: "#f6e58d", accent: "#ff9f43", tier: 4 },
+        { id: "hea_arm_5.png", cat: "armors", dir: "armors", label: "Healer Tier 5", animated: false, arch: "arm_healer", body: "#fff2cc", accent: "#5ef0ff", tier: 5 },
+
+        { id: "tnk_arm_1.png", cat: "armors", dir: "armors", label: "Tank Tier 1", animated: false, arch: "arm_tank", body: "#7f6c53", accent: "#95a5a6", tier: 1 },
+        { id: "tnk_arm_2.png", cat: "armors", dir: "armors", label: "Tank Tier 2", animated: false, arch: "arm_tank", body: "#636e72", accent: "#dfe6e9", tier: 2 },
+        { id: "tnk_arm_3.png", cat: "armors", dir: "armors", label: "Tank Tier 3", animated: false, arch: "arm_tank", body: "#4b6584", accent: "#fed330", tier: 3 },
+        { id: "tnk_arm_4.png", cat: "armors", dir: "armors", label: "Tank Tier 4", animated: false, arch: "arm_tank", body: "#47375e", accent: "#c56cf0", tier: 4 },
+        { id: "tnk_arm_5.png", cat: "armors", dir: "armors", label: "Tank Tier 5", animated: false, arch: "arm_tank", body: "#4bcffa", accent: "#ffd32a", tier: 5 },
+
+        // --- ITEMS (24) ---
+        { id: "wooden_chest.png", cat: "items", dir: "items", label: "Wooden Chest", animated: false, arch: "chest", body: "#9c6234", accent: "#8c99ad" },
+        { id: "iron_chest.png", cat: "items", dir: "items", label: "Iron Chest", animated: false, arch: "chest", body: "#6f7d91", accent: "#d4dce6" },
+        { id: "golden_chest.png", cat: "items", dir: "items", label: "Golden Chest", animated: false, arch: "chest", body: "#e8b338", accent: "#ff3b5c" },
+        { id: "boss_chest.png", cat: "items", dir: "items", label: "Abyssal Boss Chest", animated: false, arch: "boss_chest", body: "#3d2457", accent: "#ff2e93" },
+
+        { id: "roti.png", cat: "items", dir: "items", label: "Roti Gandum", animated: false, arch: "roti", body: "#d99242", accent: "#f7d486" },
+        { id: "kentang_rebus.png", cat: "items", dir: "items", label: "Kentang Rebus", animated: false, arch: "kentang", body: "#e3b764", accent: "#58c964" },
+        { id: "jagung_bakar.png", cat: "items", dir: "items", label: "Jagung Bakar", animated: false, arch: "jagung", body: "#f5c527", accent: "#51b54a" },
+        { id: "daging_panggang.png", cat: "items", dir: "items", label: "Daging Panggang", animated: false, arch: "daging", body: "#c44d34", accent: "#f2ead5" },
+        { id: "sup_kristal_hijau.png", cat: "items", dir: "items", label: "Sup Kristal Hijau", animated: false, arch: "sup_kristal", body: "#42d470", accent: "#9e7348" },
+        { id: "roti_lapis_kentang.png", cat: "items", dir: "items", label: "Roti Lapis Kentang", animated: false, arch: "sandwich", body: "#d99b43", accent: "#5cd669" },
+        { id: "ramuan_anti_trap.png", cat: "items", dir: "items", label: "Ramuan Anti-Trap", animated: false, arch: "potion", body: "#3be3c9", accent: "#b8fff4" },
+
+        { id: "batu_tempa.png", cat: "items", dir: "items", label: "Batu Tempa", animated: false, arch: "batu_tempa", body: "#6c7685", accent: "#ff7926" },
+        { id: "kristal_mythic.png", cat: "items", dir: "items", label: "Kristal Mythic", animated: false, arch: "crystal", body: "#cf46ff", accent: "#ff9efa" },
+        { id: "tiket_dungeon.png", cat: "items", dir: "items", label: "Tiket Dungeon", animated: false, arch: "ticket", body: "#e6c67e", accent: "#d9364e" },
+        { id: "bibit_gandum.png", cat: "items", dir: "items", label: "Bibit Gandum", animated: false, arch: "seed", body: "#a67546", accent: "#e8cf4f" },
+        { id: "kotak_pet_mini_tower.png", cat: "items", dir: "items", label: "Kotak Pet Mini Tower", animated: false, arch: "pet_box", body: "#5499e8", accent: "#ffca3a" },
+        { id: "kotak_mount_mini_tower.png", cat: "items", dir: "items", label: "Sertifikat Mount Langka", animated: false, arch: "scroll", body: "#f0dfb6", accent: "#e09f2b" },
+
+        { id: "kristal_hijau.png", cat: "items", dir: "items", label: "Kota 1", animated: false, arch: "crystal", body: "#3fd46c", accent: "#b5ffd0" },
+        { id: "kristal_biru.png", cat: "items", dir: "items", label: "Kota 2", animated: false, arch: "crystal", body: "#3895f5", accent: "#a8e6ff" },
+        { id: "kristal_emas.png", cat: "items", dir: "items", label: "Kota 3", animated: false, arch: "crystal", body: "#f2b824", accent: "#fff3a6" },
+        { id: "kristal_beku.png", cat: "items", dir: "items", label: "Kota 4", animated: false, arch: "crystal", body: "#6ee8ff", accent: "#ffffff" },
+        { id: "kristal_abyss.png", cat: "items", dir: "items", label: "Kota 5", animated: false, arch: "crystal", body: "#8c2bd9", accent: "#ff47a3" },
+
+        { id: "loot_bag.png", cat: "items", dir: "items", label: "Drop Tanah", animated: false, arch: "loot_bag", body: "#9c663b", accent: "#ffd23f" },
+        { id: "grave_tombstone.png", cat: "items", dir: "items", label: "Corpse Run", animated: false, arch: "tombstone", body: "#7f8996", accent: "#4bb85c" },
+
+        // --- PETS (3) ---
+        { id: "serigala_api.png", cat: "pets", dir: "pets", label: "Pet Pendamping", animated: true, arch: "fire_wolf", body: "#d94f2b", accent: "#ffe347", acc: "none", wpn: "none" },
+        { id: "kura_kristal.png", cat: "pets", dir: "pets", label: "Pet Pendamping", animated: true, arch: "turtle", body: "#459e72", accent: "#45f2ff", acc: "none", wpn: "none" },
+        { id: "peri_cahaya.png", cat: "pets", dir: "pets", label: "Pet Pendamping", animated: true, arch: "fairy", body: "#fff29e", accent: "#6bf7ff", acc: "none", wpn: "none" },
+
+        // --- MOUNTS (3) ---
+        { id: "kuda_petualang.png", cat: "mounts", dir: "mounts", label: "Mount Tunggangan", animated: true, arch: "horse", body: "#9e5c34", accent: "#d9a541", acc: "none", wpn: "none" },
+        { id: "harimau_pasir.png", cat: "mounts", dir: "mounts", label: "Mount Tunggangan", animated: true, arch: "tiger", body: "#e39536", accent: "#ff4733", acc: "none", wpn: "none" },
+        { id: "serigala_salju.png", cat: "mounts", dir: "mounts", label: "Mount Tunggangan", animated: true, arch: "mount_wolf", body: "#daeef7", accent: "#40e0ff", acc: "none", wpn: "none" }
+      ];
+
+      // ============================================================
+      // 2. STATE & DOM REFERENCES
+      // ============================================================
+      const sheetCanvas = document.getElementById("sheetCanvas");
+      const sheetCtx = sheetCanvas.getContext("2d", { alpha: true });
+      sheetCtx.imageSmoothingEnabled = false;
+
+      const previewCanvas = document.getElementById("previewCanvas");
+      const previewCtx = previewCanvas.getContext("2d", { alpha: true });
+      previewCtx.imageSmoothingEnabled = false;
+
+      const gridOverlay = document.getElementById("gridOverlay");
+      const gridCtx = gridOverlay.getContext("2d");
+
+      const elSearch = document.getElementById("searchInput");
+      const elAssetList = document.getElementById("assetList");
+      const elCountBadge = document.getElementById("countBadge");
+      const elFrameSize = document.getElementById("frameSizeSelect");
+      const elBodyPicker = document.getElementById("bodyColorPicker");
+      const elAccentPicker = document.getElementById("accentColorPicker");
+      const elBodyHex = document.getElementById("bodyHexText");
+      const elAccentHex = document.getElementById("accentHexText");
+      const elAccSelect = document.getElementById("accessorySelect");
+      const elWpnSelect = document.getElementById("weaponOverrideSelect");
+      const elToggleOutline = document.getElementById("toggleOutline");
+      const elToggleGrid = document.getElementById("toggleGrid");
+      const elToggleAutoBatch = document.getElementById("toggleAutoBatch");
+      const elToggleSepBatch = document.getElementById("toggleSepBatch");
+
+      const elBannerPath = document.getElementById("bannerPath");
+      const elBannerMeta = document.getElementById("bannerMeta");
+      const elSheetDimBadge = document.getElementById("sheetDimBadge");
+      const elFrameBadge = document.getElementById("frameBadge");
+      const elPreviewStage = document.getElementById("previewStage");
+      const elFpsRange = document.getElementById("fpsRange");
+      const elFpsVal = document.getElementById("fpsVal");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const elToast = document.getElementById("statusToast");
+
+      const ROW_NAMES = ["Idle", "Walk", "Attack", "Hurt/Die"];
+      const ROW_FILES = ["idle", "walk", "attack", "hurt_die"];
+
+      const state = {
+        catFilter: "all",
+        search: "",
+        selected: ASSETS[0],
+        frameSize: 64,
+        bodyColor: ASSETS[0].body,
+        accentColor: ASSETS[0].accent,
+        accessory: "auto",
+        weaponOverride: "auto",
+        outline: true,
+        showGrid: true,
+        animMode: "0",
+        playing: true,
+        fps: 7,
+        currentRow: 0,
+        currentCol: 0
+      };
+
+      function showToast(msg, ms = 2600) {
+        elToast.textContent = msg;
+        elToast.style.display = "block";
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { elToast.style.display = "none"; }, ms);
+      }
+
+      // ============================================================
+      // 3. COLOR & 3-TONE HUE-SHIFTED PALETTE ENGINE
+      // ============================================================
+      function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.replace("#", ""), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h /= 6;
+        }
+        return [h * 360, s * 100, l * 100];
+      }
+
+      function hslToRgb(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        s = clamp(s, 0, 100) / 100;
+        l = clamp(l, 0, 100) / 100;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) [r, g, b] = [c, x, 0];
+        else if (h < 120) [r, g, b] = [x, c, 0];
+        else if (h < 180) [r, g, b] = [0, c, x];
+        else if (h < 240) [r, g, b] = [0, x, c];
+        else if (h < 300) [r, g, b] = [x, 0, c];
+        else [r, g, b] = [c, 0, x];
+        return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      }
+
+      function shiftHue(h, target, t) {
+        const diff = ((target - h + 540) % 360) - 180;
+        return (h + diff * t + 360) % 360;
+      }
+
+      function buildRamp(hex) {
+        const base = hexToRgb(hex);
+        const [h, s, l] = rgbToHsl(base[0], base[1], base[2]);
+        return {
+          highlight: hslToRgb(shiftHue(h, 58, 0.22), clamp(s * 0.94, 8, 96), clamp(l + 18, 22, 95)),
+          base,
+          shadow: hslToRgb(shiftHue(h, 255, 0.28), clamp(s * 1.08 + 5, 10, 95), clamp(l - 20, 10, 75))
+        };
+      }
+
+      function buildPalette(bodyHex, accentHex) {
+        return {
+          outline: [18, 14, 26],
+          innerLine: [34, 27, 48],
+          white: [248, 250, 255],
+          flash: [255, 252, 232],
+          body: buildRamp(bodyHex),
+          accent: buildRamp(accentHex),
+          gold: { highlight: [255, 245, 148], base: [232, 174, 34], shadow: [158, 96, 18] },
+          steel: { highlight: [228, 238, 248], base: [146, 164, 184], shadow: [78, 92, 114] },
+          leather: { highlight: [162, 108, 66], base: [112, 68, 40], shadow: [66, 38, 24] },
+          horn: { highlight: [240, 228, 198], base: [186, 168, 136], shadow: [118, 98, 78] },
+          wood: { highlight: [166, 110, 62], base: [118, 72, 38], shadow: [72, 42, 22] },
+          fire: { highlight: [255, 248, 136], base: [255, 132, 34], shadow: [212, 42, 42] },
+          slash: { highlight: [255, 255, 255], base: [165, 236, 255], shadow: [88, 170, 235] },
+          green: { highlight: [130, 235, 130], base: [62, 184, 78], shadow: [34, 118, 52] }
+        };
+      }
+
+      // ============================================================
+      // 4. MULTI-RESOLUTION PIXEL RASTERIZER (32 / 64 / 96 / 128)
+      // ============================================================
+      class FrameBuffer {
+        constructor(size = 64) {
+          this.size = size;
+          this.scale = size / 64;
+          this.pixels = new Uint8ClampedArray(size * size * 4);
+        }
+
+        setPixel(x, y, rgb, alpha = 255) {
+          const ix = Math.round(x);
+          const iy = Math.round(y);
+          if (ix < 0 || iy < 0 || ix >= this.size || iy >= this.size) return;
+          const idx = (iy * this.size + ix) * 4;
+          this.pixels[idx] = rgb[0];
+          this.pixels[idx + 1] = rgb[1];
+          this.pixels[idx + 2] = rgb[2];
+          this.pixels[idx + 3] = alpha;
+        }
+
+        // Maps logical 64x64 coordinate to target resolution cleanly
+        plot(lx, ly, rgb, alpha = 255) {
+          const s = this.scale;
+          if (s <= 1) {
+            this.setPixel(Math.round(lx * s), Math.round(ly * s), rgb, alpha);
+          } else {
+            const x0 = Math.round(lx * s);
+            const y0 = Math.round(ly * s);
+            const x1 = Math.round((lx + 1) * s);
+            const y1 = Math.round((ly + 1) * s);
+            for (let py = y0; py < Math.max(y0 + 1, y1); py++) {
+              for (let px = x0; px < Math.max(x0 + 1, x1); px++) {
+                this.setPixel(px, py, rgb, alpha);
+              }
+            }
+          }
+        }
+
+        tintFlash(rgb, strength = 0.5) {
+          for (let i = 0; i < this.pixels.length; i += 4) {
+            if (this.pixels[i + 3] > 0) {
+              this.pixels[i] = Math.round(this.pixels[i] * (1 - strength) + rgb[0] * strength);
+              this.pixels[i + 1] = Math.round(this.pixels[i + 1] * (1 - strength) + rgb[1] * strength);
+              this.pixels[i + 2] = Math.round(this.pixels[i + 2] * (1 - strength) + rgb[2] * strength);
+            }
+          }
+        }
+
+        toImageData() {
+          return new ImageData(this.pixels, this.size, this.size);
+        }
+      }
+
+      // Mask scales logical 64x64 coordinates directly onto targetSize grid,
+      // THEN computes crisp 1px dark outline + 3-tone shading at targetSize!
+      class PartMask {
+        constructor(targetSize = 64) {
+          this.size = targetSize;
+          this.scale = targetSize / 64;
+          this.grid = new Uint8Array(targetSize * targetSize);
+        }
+
+        setRaw(x, y, code = 1) {
+          const ix = Math.round(x);
+          const iy = Math.round(y);
+          if (ix < 0 || iy < 0 || ix >= this.size || iy >= this.size) return;
+          this.grid[iy * this.size + ix] = code;
+        }
+
+        getRaw(x, y) {
+          if (x < 0 || y < 0 || x >= this.size || y >= this.size) return 0;
+          return this.grid[y * this.size + x];
+        }
+
+        set(lx, ly, code = 1) {
+          const s = this.scale;
+          if (s <= 1) {
+            this.setRaw(Math.round(lx * s), Math.round(ly * s), code);
+          } else {
+            const x0 = Math.round(lx * s);
+            const y0 = Math.round(ly * s);
+            const x1 = Math.round((lx + 1) * s);
+            const y1 = Math.round((ly + 1) * s);
+            for (let py = y0; py < Math.max(y0 + 1, y1); py++) {
+              for (let px = x0; px < Math.max(x0 + 1, x1); px++) {
+                this.setRaw(px, py, code);
+              }
+            }
+          }
+        }
+
+        fillRect(lx, ly, lw, lh, code = 1) {
+          const s = this.scale;
+          const x0 = Math.round(lx * s);
+          const y0 = Math.round(ly * s);
+          const x1 = Math.max(x0 + 1, Math.round((lx + lw) * s));
+          const y1 = Math.max(y0 + 1, Math.round((ly + lh) * s));
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) this.setRaw(px, py, code);
+          }
+        }
+
+        fillEllipse(lcx, lcy, lrx, lry, code = 1) {
+          const s = this.scale;
+          const cx = Math.round(lcx * s);
+          const cy = Math.round(lcy * s);
+          const rx = Math.max(0.6, lrx * s);
+          const ry = Math.max(0.6, lry * s);
+          const maxX = Math.ceil(rx);
+          const maxY = Math.ceil(ry);
+          for (let dy = -maxY; dy <= maxY; dy++) {
+            for (let dx = -maxX; dx <= maxX; dx++) {
+              if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.02) {
+                this.setRaw(cx + dx, cy + dy, code);
+              }
+            }
+          }
+        }
+
+        drawLine(lx0, ly0, lx1, ly1, code = 1, thickness = 1) {
+          const s = this.scale;
+          let x0 = Math.round(lx0 * s), y0 = Math.round(ly0 * s);
+          const x1 = Math.round(lx1 * s), y1 = Math.round(ly1 * s);
+          const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+          const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+          let err = dx - dy;
+          const rad = (thickness * s) * 0.5;
+          while (true) {
+            if (thickness <= 1 && s <= 1) {
+              this.setRaw(x0, y0, code);
+            } else {
+              const r = Math.max(0.6, rad);
+              const mx = Math.ceil(r);
+              for (let py = -mx; py <= mx; py++) {
+                for (let px = -mx; px <= mx; px++) {
+                  if (px * px + py * py <= r * r + 0.25) this.setRaw(x0 + px, y0 + py, code);
+                }
+              }
+            }
+            if (x0 === x1 && y0 === y1) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x0 += sx; }
+            if (e2 < dx) { err += dx; y0 += sy; }
+          }
+        }
+
+        fillTriangle(lx0, ly0, lx1, ly1, lx2, ly2, code = 1) {
+          const s = this.scale;
+          const x0 = lx0 * s, y0 = ly0 * s;
+          const x1 = lx1 * s, y1 = ly1 * s;
+          const x2 = lx2 * s, y2 = ly2 * s;
+          const minX = Math.floor(Math.min(x0, x1, x2));
+          const maxX = Math.ceil(Math.max(x0, x1, x2));
+          const minY = Math.floor(Math.min(y0, y1, y2));
+          const maxY = Math.ceil(Math.max(y0, y1, y2));
+          const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+          if (area === 0) return;
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const w0 = (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0);
+              const w1 = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1);
+              const w2 = (x0 - x2) * (y - y2) - (y0 - y2) * (x - x2);
+              if (area > 0 ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0)) {
+                this.setRaw(x, y, code);
+              }
+            }
+          }
+        }
+
+        commit(fb, primaryRamp, palette, opts = {}) {
+          const secondary = opts.secondary || palette.leather;
+          const useOutline = opts.outline !== undefined ? opts.outline : state.outline;
+          const outlineColor = opts.outlineColor || palette.outline;
+          const S = this.size;
+
+          if (useOutline) {
+            for (let y = 0; y < S; y++) {
+              for (let x = 0; x < S; x++) {
+                if (this.grid[y * S + x] === 0) {
+                  if (
+                    this.getRaw(x - 1, y) > 0 ||
+                    this.getRaw(x + 1, y) > 0 ||
+                    this.getRaw(x, y - 1) > 0 ||
+                    this.getRaw(x, y + 1) > 0
+                  ) {
+                    fb.setPixel(x, y, outlineColor);
+                  }
+                }
+              }
+            }
+          }
+
+          for (let y = 0; y < S; y++) {
+            for (let x = 0; x < S; x++) {
+              const code = this.grid[y * S + x];
+              if (code === 0) continue;
+              let rgb = primaryRamp.base;
+              if (code === 1) {
+                const emptyUp = this.getRaw(x, y - 1) === 0;
+                const emptyLeft = this.getRaw(x - 1, y) === 0;
+                const emptyDown = this.getRaw(x, y + 1) === 0;
+                const emptyRight = this.getRaw(x + 1, y) === 0;
+                const emptyDown2 = this.getRaw(x, y + 2) === 0;
+                const emptyRight2 = this.getRaw(x + 2, y) === 0;
+                if ((emptyUp || emptyLeft) && !(emptyDown && emptyRight)) rgb = primaryRamp.highlight;
+                else if (emptyDown || emptyRight || (emptyDown2 && emptyRight2)) rgb = primaryRamp.shadow;
+              } else if (code === 2) rgb = primaryRamp.shadow;
+              else if (code === 3) rgb = primaryRamp.highlight;
+              else if (code === 4) rgb = primaryRamp.base;
+              else if (code === 5) rgb = palette.innerLine;
+              else if (code === 6) rgb = palette.white;
+              else if (code === 7) rgb = palette.accent.base;
+              else if (code === 8) rgb = palette.accent.highlight;
+              else if (code === 9) rgb = palette.accent.shadow;
+              else if (code === 10) rgb = secondary.shadow;
+              else if (code === 11) rgb = secondary.base;
+              else if (code === 12) rgb = secondary.highlight;
+              fb.setPixel(x, y, rgb);
+            }
+          }
+        }
+      }
+
+      function drawEyes(fb, lx, ly, rx, ry, pal, mode = "normal") {
+        const drawOne = (cx, cy) => {
+          if (mode === "x") {
+            fb.plot(cx - 1, cy - 1, pal.outline);
+            fb.plot(cx + 1, cy - 1, pal.outline);
+            fb.plot(cx, cy, pal.outline);
+            fb.plot(cx - 1, cy + 1, pal.outline);
+            fb.plot(cx + 1, cy + 1, pal.outline);
+            return;
+          }
+          if (mode === "blink") {
+            fb.plot(cx - 1, cy, pal.outline);
+            fb.plot(cx, cy, pal.outline);
+            fb.plot(cx + 1, cy, pal.outline);
+            return;
+          }
+          const h = mode === "wide" ? 2 : 1;
+          for (let dy = -1; dy <= h; dy++) {
+            for (let dx = -1; dx <= 1; dx++) fb.plot(cx + dx, cy + dy, pal.outline);
+          }
+          fb.plot(cx, cy, pal.accent.base);
+          fb.plot(cx, cy + 1, pal.accent.shadow);
+          if (mode === "fierce") fb.plot(cx, cy, pal.accent.highlight);
+          else fb.plot(cx - 1, cy, pal.white);
+        };
+        drawOne(Math.round(lx), Math.round(ly));
+        drawOne(Math.round(rx), Math.round(ry));
+      }
+
+      function drawHitSparks(fb, cx, cy, pal) {
+        const pts = [[0,0,1],[ -2,-2,2],[2,-2,2],[-2,2,2],[2,2,2],[-4,0,3],[4,0,3],[0,-4,3],[0,4,3]];
+        for (const [dx, dy, k] of pts) {
+          fb.plot(cx + dx, cy + dy, k === 1 ? pal.white : k === 2 ? pal.accent.highlight : pal.gold.highlight);
+        }
+      }
+
+      // ============================================================
+      // 5. MODULAR HEAD ACCESSORIES & WEAPONS FOR CREATURES
+      // ============================================================
+      function drawAccessory(fb, anchor, type, pal, dead = false) {
+        if (!type || type === "none") return;
+        const m = new PartMask(fb.size);
+        const ax = Math.round(anchor.x);
+        const ay = Math.round(anchor.y);
+        const sp = anchor.spread || 5;
+
+        if (type === "horns") {
+          if (dead) {
+            m.drawLine(ax - 4, ay + 1, ax - 8, ay - 3, 1, 2);
+            m.drawLine(ax + 4, ay + 1, ax + 8, ay - 2, 1, 2);
+          } else {
+            m.drawLine(ax - sp, ay + 1, ax - sp - 3, ay - 3, 1, 2);
+            m.drawLine(ax - sp - 3, ay - 3, ax - sp - 1, ay - 7, 1, 2);
+            m.set(ax - sp + 1, ay - 8, 3);
+            m.drawLine(ax + sp, ay + 1, ax + sp + 3, ay - 3, 1, 2);
+            m.drawLine(ax + sp + 3, ay - 3, ax + sp + 1, ay - 7, 1, 2);
+            m.set(ax + sp - 1, ay - 8, 3);
+          }
+          m.commit(fb, pal.horn, pal);
+        } else if (type === "crown") {
+          const cy = dead ? ay + 2 : ay;
+          const cx = dead ? ax + 2 : ax;
+          m.fillRect(cx - 6, cy - 3, 13, 4, 1);
+          m.fillRect(cx - 6, cy - 6, 3, 3, 3);
+          m.fillRect(cx - 1, cy - 7, 3, 4, 3);
+          m.fillRect(cx + 4, cy - 6, 3, 3, 1);
+          m.set(cx, cy - 2, 7);
+          m.set(cx, cy - 3, 8);
+          m.commit(fb, pal.gold, pal);
+        } else if (type === "helmet") {
+          const cy = dead ? ay + 2 : ay;
+          const w = Math.max(6, sp + 2);
+          m.fillEllipse(ax, cy, w, 5, 1);
+          m.fillRect(ax - 1, cy - 7, 3, 3, 3);
+          m.fillRect(ax - w, cy + 1, w * 2 + 1, 2, 2);
+          m.fillRect(ax - 1, cy + 2, 3, 3, 4);
+          m.commit(fb, pal.steel, pal);
+        }
+      }
+
+      function drawCreatureWeapon(fb, anchor, type, pal, pose, frame) {
+        if (!type || type === "none") return;
+        const m = new PartMask(fb.size);
+        const hx = Math.round(anchor.x);
+        const hy = Math.round(anchor.y);
+
+        if (type === "sword") {
+          if (pose === "fallen") {
+            m.fillRect(hx - 2, hy, 13, 2, 1);
+            m.fillRect(hx - 3, hy - 2, 2, 6, 11);
+            m.commit(fb, pal.steel, pal, { secondary: pal.gold });
+          } else if (pose === "windup") {
+            m.drawLine(hx, hy, hx - 8, hy - 10, 1, 2);
+            m.drawLine(hx - 3, hy + 2, hx + 2, hy - 3, 11, 1);
+            m.commit(fb, pal.steel, pal, { secondary: pal.gold });
+          } else if (pose === "strike") {
+            m.fillRect(hx - 3, hy, 3, 2, 10);
+            m.fillRect(hx, hy - 3, 2, 8, 11);
+            m.fillRect(hx + 2, hy - 1, 14, 3, 1);
+            m.set(hx + 16, hy, 3);
+            m.commit(fb, pal.steel, pal, { secondary: pal.gold });
+            const vfx = new PartMask(fb.size);
+            vfx.drawLine(hx + 11, hy - 10, hx + 19, hy - 3, 3);
+            vfx.drawLine(hx + 19, hy - 3, hx + 19, hy + 4, 1);
+            vfx.drawLine(hx + 19, hy + 4, hx + 10, hy + 10, 2);
+            vfx.commit(fb, pal.slash, pal, { outline: false });
+          } else {
+            m.drawLine(hx - 2, hy + 2, hx + 1, hy - 1, 10, 1);
+            m.drawLine(hx - 1, hy - 3, hx + 3, hy + 1, 11, 1);
+            m.drawLine(hx + 2, hy - 2, hx + 10, hy - 10, 1, 2);
+            m.commit(fb, pal.steel, pal, { secondary: pal.gold });
+          }
+        } else if (type === "staff") {
+          const flick = frame % 2;
+          if (pose === "fallen") {
+            m.fillRect(hx - 4, hy, 15, 2, 11);
+            m.commit(fb, pal.wood, pal, { secondary: pal.gold });
+            fb.plot(hx + 12, hy - 2, pal.fire.base);
+            return;
+          }
+          let tx = hx + 2, ty = hy - 12;
+          if (pose === "windup") { tx = hx - 6; ty = hy - 12; m.drawLine(hx + 1, hy + 5, tx, ty, 1, 2); }
+          else if (pose === "strike") { tx = hx + 13; ty = hy - 3; m.drawLine(hx - 4, hy + 2, tx, ty, 1, 2); }
+          else { m.drawLine(hx, hy + 7, tx, ty, 1, 2); }
+          m.fillRect(tx - 1, ty - 1, 3, 3, 12);
+          m.commit(fb, pal.wood, pal, { secondary: pal.gold });
+
+          const fire = new PartMask(fb.size);
+          fire.fillEllipse(tx, ty - 3, 2.5, 3, 1);
+          fire.set(tx, ty - 3, 3);
+          fire.set(tx - 1 + flick, ty - 6, 3);
+          if (pose === "strike") {
+            fire.fillEllipse(tx + 7, ty - 1, 3.2, 3.2, 1);
+            fire.set(tx + 7, ty - 1, 3);
+            fire.set(tx + 11, ty - 3 + flick, 2);
+          }
+          fire.commit(fb, pal.fire, pal);
+        } else if (type === "claws") {
+          if (pose === "fallen") {
+            m.fillRect(hx - 2, hy, 4, 2, 11);
+            m.drawLine(hx + 2, hy - 1, hx + 6, hy, 3);
+            m.commit(fb, pal.steel, pal, { secondary: pal.leather });
+          } else if (pose === "windup") {
+            m.fillRect(hx - 2, hy - 2, 4, 4, 11);
+            m.drawLine(hx - 2, hy - 2, hx - 7, hy - 6, 3);
+            m.drawLine(hx - 1, hy, hx - 7, hy - 3, 1);
+            m.commit(fb, pal.steel, pal, { secondary: pal.leather });
+          } else if (pose === "strike") {
+            m.fillRect(hx - 2, hy - 2, 4, 4, 11);
+            m.drawLine(hx + 2, hy - 3, hx + 11, hy - 5, 3);
+            m.drawLine(hx + 2, hy, hx + 12, hy, 1);
+            m.drawLine(hx + 2, hy + 3, hx + 10, hy + 5, 2);
+            m.commit(fb, pal.steel, pal, { secondary: pal.leather });
+            const vfx = new PartMask(fb.size);
+            vfx.drawLine(hx + 9, hy - 8, hx + 19, hy - 2, 3);
+            vfx.drawLine(hx + 10, hy - 2, hx + 21, hy + 4, 1);
+            vfx.drawLine(hx + 9, hy + 3, hx + 18, hy + 9, 2);
+            vfx.commit(fb, pal.slash, pal, { outline: false });
+          } else {
+            m.fillRect(hx - 2, hy - 2, 4, 4, 11);
+            m.drawLine(hx + 2, hy - 2, hx + 7, hy - 3, 3);
+            m.drawLine(hx + 2, hy, hx + 8, hy, 1);
+            m.drawLine(hx + 2, hy + 2, hx + 7, hy + 3, 2);
+            m.commit(fb, pal.steel, pal, { secondary: pal.leather });
+          }
+        }
+      }
+
+      // ============================================================
+      // 6. CREATURE ARCHETYPE RENDERERS (22 Monsters + 3 Pets + 3 Mounts)
+      // ============================================================
+      function resolveMod(asset) {
+        return {
+          acc: state.accessory === "auto" ? (asset.acc || "none") : state.accessory,
+          wpn: state.weaponOverride === "auto" ? (asset.wpn || "none") : state.weaponOverride
+        };
+      }
+
+      function renderCreature(asset, fb, row, frame, pal) {
+        const mod = resolveMod(asset);
+        const a = asset.arch;
+        const S = fb.size;
+
+        // 1) SLIME
+        if (a === "slime") {
+          let cx = 31, cy = 44, rx = 15, ry = 12, eye = "normal", mouth = false, wp = "ready", dead = false, flash = false;
+          if (row === 0) [rx, ry, cy] = [[15,12,44],[16,11,45],[17,10,46],[14,13,43]][frame];
+          else if (row === 1) [cx, cy, rx, ry] = [[31,47,17,9],[32,36,12,14],[34,32,14,13],[31,46,18,10]][frame];
+          else if (row === 2) {
+            if (frame === 0) { cx = 27; rx = 14; ry = 13; wp = "windup"; }
+            else if (frame === 1 || frame === 2) { cx = frame === 1 ? 36 : 38; cy = 42; rx = 17; ry = 11; eye = "fierce"; mouth = true; wp = "strike"; }
+            else { cx = 32; }
+          } else {
+            if (frame === 0) { cx = 27; cy = 42; rx = 13; ry = 14; eye = "blink"; flash = true; }
+            else if (frame === 1) { cx = 30; cy = 48; rx = 18; ry = 8; eye = "blink"; }
+            else { cx = 31; cy = frame === 2 ? 51 : 53; rx = frame === 2 ? 20 : 21; ry = frame === 2 ? 5 : 4; eye = "x"; dead = true; wp = "fallen"; }
+          }
+          const m = new PartMask(S);
+          m.fillEllipse(cx, cy, rx, ry, 1);
+          m.fillEllipse(cx - rx + 1, cy + ry - 1, 3, 1.5, 2);
+          m.fillEllipse(cx + rx - 1, cy + ry - 1, 3, 1.5, 2);
+          if (!dead) {
+            m.set(cx - 6, cy - 5, 6);
+            m.set(cx - 5, cy - 5, 6);
+            m.set(cx - 6, cy - 4, 3);
+          }
+          m.commit(fb, pal.body, pal);
+          drawEyes(fb, cx - 4, cy - 2, cx + 5, cy - 2, pal, eye);
+          if (mouth) for (let x = cx - 3; x <= cx + 4; x++) fb.plot(x, cy + 3, x % 2 === 0 ? pal.white : pal.outline);
+          drawAccessory(fb, { x: cx, y: cy - ry - 1, spread: 6 }, mod.acc, pal, dead);
+          drawCreatureWeapon(fb, wp === "fallen" ? { x: cx + 12, y: 54 } : { x: cx + rx - 2, y: cy + 1 }, mod.wpn, pal, wp, frame);
+          if (flash) { fb.tintFlash(pal.flash, 0.45); drawHitSparks(fb, cx, cy - 3, pal); }
+          return;
+        }
+
+        // 2) QUADRUPED (Wolves, Tiger, Horse, Turtle)
+        if (["wolf", "ice_wolf", "fire_wolf", "mount_wolf", "tiger", "horse", "turtle"].includes(a)) {
+          let cx = 31, bob = 0, stride = 0, wp = "ready", dead = false, flash = false, eye = "fierce";
+          if (row === 0) bob = [0, 1, 1, 0][frame];
+          else if (row === 1) { stride = [-4, 0, 4, 0][frame]; bob = [-1, 0, -1, 0][frame]; cx = 31 + [0, 1, 2, 0][frame]; }
+          else if (row === 2) {
+            if (frame === 0) { cx = 27; bob = 1; wp = "windup"; }
+            else if (frame === 1 || frame === 2) { cx = 37; bob = -2; wp = "strike"; }
+            else { cx = 32; }
+          } else {
+            if (frame === 0) { cx = 27; flash = true; eye = "blink"; }
+            else if (frame === 1) { bob = 4; eye = "blink"; }
+            else { dead = true; eye = "x"; wp = "fallen"; }
+          }
+
+          if (dead && frame === 3) {
+            const ko = new PartMask(S);
+            ko.fillEllipse(cx, 51, 13, 5, 1);
+            ko.fillEllipse(cx + 10, 49, 5, 4, 1);
+            ko.commit(fb, pal.body, pal);
+            drawEyes(fb, cx + 10, 48, cx + 12, 48, pal, "x");
+            drawAccessory(fb, { x: cx + 10, y: 44, spread: 4 }, mod.acc, pal, true);
+            drawCreatureWeapon(fb, { x: cx + 4, y: 55 }, mod.wpn, pal, "fallen", frame);
+            return;
+          }
+
+          const m = new PartMask(S);
+          if (a === "turtle") {
+            // Armored turtle shell + crystal spires on back
+            m.fillRect(cx - 10 + stride * 0.4, 46 + bob, 4, 6, 2);
+            m.fillRect(cx + 6 - stride * 0.4, 46 + bob, 4, 6, 2);
+            m.fillEllipse(cx, 41 + bob, 13, 8, 1); // shell
+            m.fillEllipse(cx, 45 + bob, 12, 3, 10); // underbelly
+            // Head
+            m.fillEllipse(cx + 14, 40 + bob, 5, 4, 1);
+            // Crystal spires in accent color
+            m.fillTriangle(cx - 6, 35 + bob, cx - 3, 25 + bob, cx, 35 + bob, 8);
+            m.fillTriangle(cx - 1, 34 + bob, cx + 3, 23 + bob, cx + 6, 34 + bob, 7);
+            m.fillTriangle(cx + 5, 36 + bob, cx + 9, 28 + bob, cx + 11, 36 + bob, 8);
+            m.commit(fb, pal.body, pal, { secondary: pal.horn });
+            drawEyes(fb, cx + 14, 39 + bob, cx + 16, 39 + bob, pal, eye);
+            drawAccessory(fb, { x: cx + 14, y: 35 + bob, spread: 3 }, mod.acc, pal, false);
+            drawCreatureWeapon(fb, { x: cx + 15, y: 44 + bob }, mod.wpn, pal, wp, frame);
+          } else {
+            const isHorse = a === "horse";
+            const isTiger = a === "tiger";
+            const isMount = isHorse || isTiger || a === "mount_wolf";
+            const bodyY = isHorse ? 38 + bob : 40 + bob;
+            // Legs
+            m.drawLine(cx - 9, bodyY + 4, cx - 10 + stride, 54, 2, 3);
+            m.drawLine(cx - 5, bodyY + 4, cx - 5 - stride, 54, 1, 3);
+            m.drawLine(cx + 6, bodyY + 4, cx + 6 - stride, 54, 2, 3);
+            m.drawLine(cx + 9, bodyY + 4, cx + 10 + stride, 54, 1, 3);
+            // Tail
+            if (a === "fire_wolf") {
+              m.fillTriangle(cx - 11, bodyY, cx - 22, bodyY - 8, cx - 15, bodyY + 4, 8);
+            } else {
+              m.drawLine(cx - 11, bodyY - 1, cx - 19, bodyY - 6 + (frame % 2), 1, 3);
+            }
+            // Torso
+            m.fillEllipse(cx, bodyY, 12, 6.5, 1);
+            if (isTiger) {
+              m.fillRect(cx - 5, bodyY - 5, 2, 7, 5);
+              m.fillRect(cx, bodyY - 5, 2, 8, 5);
+              m.fillRect(cx + 5, bodyY - 5, 2, 7, 5);
+            }
+            if (isMount) {
+              // Saddle
+              m.fillRect(cx - 5, bodyY - 7, 10, 4, 11);
+              m.fillRect(cx - 4, bodyY - 4, 8, 2, 10);
+            }
+            // Neck & Head
+            const hx = cx + 12, hy = isHorse ? bodyY - 9 : bodyY - 6;
+            m.drawLine(cx + 8, bodyY - 2, hx, hy, 1, 5);
+            m.fillEllipse(hx + 2, hy, 6, 5, 1);
+            m.fillRect(hx + 5, hy - 1, 5, 4, 1); // snout
+            // Ears / Mane
+            if (!isHorse) {
+              m.fillTriangle(hx - 2, hy - 3, hx - 4, hy - 10, hx + 1, hy - 4, 3);
+              m.fillTriangle(hx + 2, hy - 3, hx + 3, hy - 10, hx + 5, hy - 4, 1);
+            } else {
+              m.fillTriangle(hx - 1, hy - 4, hx - 2, hy - 10, hx + 2, hy - 5, 3);
+              m.drawLine(cx + 7, bodyY - 6, hx - 3, hy - 4, 10, 3); // mane
+            }
+            if (a === "ice_wolf") {
+              m.fillTriangle(cx - 4, bodyY - 5, cx - 2, bodyY - 12, cx + 1, bodyY - 5, 8);
+              m.fillTriangle(cx + 1, bodyY - 5, cx + 4, bodyY - 13, cx + 6, bodyY - 5, 7);
+            } else if (a === "fire_wolf") {
+              m.fillTriangle(cx + 2, bodyY - 5, cx + 5, bodyY - 13, cx + 8, bodyY - 5, 8);
+            }
+            // Fangs on attack
+            if (wp === "strike") m.set(hx + 8, hy + 3, 6);
+            m.commit(fb, pal.body, pal, { secondary: pal.leather });
+            drawEyes(fb, hx + 2, hy - 1, hx + 5, hy - 1, pal, eye);
+            drawAccessory(fb, { x: hx + 1, y: hy - 6, spread: 4 }, mod.acc, pal, false);
+            drawCreatureWeapon(fb, { x: hx + 4, y: bodyY + 4 }, mod.wpn, pal, wp, frame);
+          }
+          if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, cx + 4, 38, pal); }
+          return;
+        }
+
+        // 3) SCORPION (kalajengking_pasir)
+        if (a === "scorpion") {
+          let cx = 31, bob = 0, stride = 0, stingX = cx - 4, stingY = 20, pinchX = cx + 13, wp = "ready", dead = false, flash = false, eye = "fierce";
+          if (row === 0) { bob = [0, 1, 0, -1][frame]; stingY = 20 + bob; }
+          else if (row === 1) { stride = [-2, 0, 2, 0][frame]; cx = 31 + [0, 1, 2, 1][frame]; stingY = 20 + (frame % 2); }
+          else if (row === 2) {
+            if (frame === 0) { stingX = cx - 10; stingY = 18; wp = "windup"; }
+            else if (frame === 1 || frame === 2) { stingX = cx + 17; stingY = 30; pinchX = cx + 18; wp = "strike"; }
+            else { stingX = cx; stingY = 21; }
+          } else {
+            if (frame === 0) { cx = 27; flash = true; eye = "blink"; }
+            else if (frame === 1) { bob = 4; eye = "blink"; }
+            else { dead = true; eye = "x"; wp = "fallen"; }
+          }
+          if (dead && frame === 3) {
+            const m = new PartMask(S);
+            m.fillEllipse(cx, 52, 14, 5, 2);
+            m.drawLine(cx - 10, 50, cx - 18, 46, 1, 2);
+            m.commit(fb, pal.body, pal);
+            drawEyes(fb, cx + 8, 51, cx + 11, 51, pal, "x");
+            return;
+          }
+          const m = new PartMask(S);
+          // 6 legs
+          for (let i = -1; i <= 1; i++) {
+            m.drawLine(cx + i * 5, 44 + bob, cx + i * 6 + stride, 54, 2, 2);
+          }
+          // Segmented body
+          m.fillEllipse(cx, 42 + bob, 11, 6, 1);
+          // Curved stinger tail
+          m.drawLine(cx - 10, 41 + bob, cx - 15, 31 + bob, 1, 4);
+          m.drawLine(cx - 15, 31 + bob, cx - 11, 22 + bob, 1, 3);
+          m.drawLine(cx - 11, 22 + bob, stingX, stingY, 3, 2);
+          m.set(stingX + (wp === "strike" ? 2 : 0), stingY, 7); // poison stinger tip
+          // Pincers
+          m.drawLine(cx + 8, 40 + bob, pinchX, 37 + bob, 1, 2);
+          m.fillEllipse(pinchX + 3, 37 + bob, 4, 3, 3);
+          m.set(pinchX + 6, 37 + bob, 5);
+          m.commit(fb, pal.body, pal);
+          drawEyes(fb, cx + 7, 39 + bob, cx + 10, 39 + bob, pal, eye);
+          drawAccessory(fb, { x: cx + 7, y: 35 + bob, spread: 3 }, mod.acc, pal, false);
+          drawCreatureWeapon(fb, { x: pinchX, y: 40 + bob }, mod.wpn, pal, wp, frame);
+          if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, cx, 40, pal); }
+          return;
+        }
+
+        // 4) PHANTOM / FAIRY (bayangan_gelap, peri_cahaya)
+        if (a === "phantom" || a === "fairy") {
+          const isFairy = a === "fairy";
+          let cx = 31, cy = 28, wp = "ready", eye = isFairy ? "normal" : "fierce", dis = 0, flash = false;
+          if (row === 0) cy = 27 + [-2, 0, 2, 0][frame];
+          else if (row === 1) { cx = 31 + [0, 2, 3, 1][frame]; cy = 27 + [-1, 1, -1, 1][frame]; }
+          else if (row === 2) {
+            if (frame === 0) { cx = 27; wp = "windup"; }
+            else if (frame === 1 || frame === 2) { cx = 36; cy = 26; wp = "strike"; }
+          } else {
+            if (frame === 0) { cx = 27; flash = true; eye = "blink"; }
+            else if (frame === 1) { dis = 1; eye = "blink"; }
+            else { dis = frame === 2 ? 2 : 3; eye = "x"; wp = "fallen"; }
+          }
+          if (dis === 3) {
+            for (const [wx, wy] of [[28,30],[34,26],[31,21],[30,35]]) fb.plot(wx, wy, pal.accent.highlight);
+            return;
+          }
+          const m = new PartMask(S);
+          if (isFairy) {
+            // Translucent glowing wings
+            const wSpread = (frame % 2 === 0) ? 14 : 11;
+            m.fillEllipse(cx - 8, cy - 2, wSpread * 0.5, 6, 8);
+            m.fillEllipse(cx + 8, cy - 2, wSpread * 0.5, 6, 8);
+            m.fillEllipse(cx, cy - 4, 6, 6, 1); // head
+            m.fillTriangle(cx - 5, cy + 2, cx + 5, cy + 2, cx, cy + 16, 1); // dress
+            m.fillEllipse(cx, cy - 12, 5, 1.5, 7); // halo
+          } else {
+            m.fillEllipse(cx, cy - 2, 9, 9, 1);
+            for (let y = cy; y <= cy + 18; y++) {
+              const half = Math.round(9 + ((y - cy) / 18) * 5);
+              for (let x = cx - half; x <= cx + half; x++) {
+                const wave = Math.round(Math.sin((x - cx) * 0.7 + frame * 1.5) * 2.5);
+                if (y > cy + 14 + wave) continue;
+                if (y > cy + 12 && (x + y) % 2 === 0) continue;
+                m.set(x, y, 1);
+              }
+            }
+          }
+          m.commit(fb, pal.body, pal);
+          drawEyes(fb, cx - 3, cy - 3, cx + 3, cy - 3, pal, eye);
+          drawAccessory(fb, { x: cx, y: cy - 10, spread: 4 }, mod.acc, pal, dis >= 2);
+          drawCreatureWeapon(fb, { x: cx + (wp === "strike" ? 13 : 9), y: cy + 3 }, mod.wpn, pal, wp, frame);
+          if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, cx, cy, pal); }
+          return;
+        }
+
+        // 5) HUMANOID WARRIORS: GOBLIN, ORC, KNIGHT, SENTINEL, DEMON, OVERLORD
+        if (["goblin","goblin_boss","orc","orc_boss","knight","shadow_king","demon","abyss_lord","sentinel","tower_boss"].includes(a)) {
+          const isBoss = ["goblin_boss","orc_boss","shadow_king","abyss_lord","tower_boss"].includes(a);
+          const isGoblin = a === "goblin" || a === "goblin_boss";
+          const isOrc = a === "orc" || a === "orc_boss";
+          const hasWings = a === "demon" || a === "abyss_lord" || a === "tower_boss";
+          const hasCape = isBoss || a === "knight";
+
+          let cx = 31, bob = 0, lean = 0, lLeg = 0, rLeg = 0, wp = "ready", dead = false, flash = false, eye = "fierce";
+          if (row === 0) bob = [0, 1, 1, 0][frame];
+          else if (row === 1) { lLeg = [-3, 0, 3, 0][frame]; rLeg = -lLeg; bob = [-1, 0, -1, 0][frame]; cx = 31 + [0, 1, 1, 0][frame]; }
+          else if (row === 2) {
+            if (frame === 0) { lean = -2; wp = "windup"; bob = 1; }
+            else if (frame === 1 || frame === 2) { cx = 35; lean = 3; wp = "strike"; }
+            else { cx = 32; }
+          } else {
+            if (frame === 0) { cx = 27; flash = true; eye = "blink"; }
+            else if (frame === 1) { bob = 4; lean = -3; eye = "blink"; }
+            else if (frame === 2) { bob = 11; dead = true; wp = "fallen"; eye = "x"; }
+            else { dead = true; wp = "fallen"; eye = "x"; }
+          }
+
+          if (dead && frame === 3) {
+            const ko = new PartMask(S);
+            ko.fillEllipse(cx - 8, 50, 7, 5, 1);
+            ko.fillEllipse(cx + 3, 52, 9, 4, 11);
+            ko.commit(fb, pal.body, pal, { secondary: pal.leather });
+            drawEyes(fb, cx - 10, 49, cx - 6, 49, pal, "x");
+            drawAccessory(fb, { x: cx - 8, y: 45, spread: 5 }, mod.acc, pal, true);
+            drawCreatureWeapon(fb, { x: cx + 7, y: 55 }, mod.wpn, pal, "fallen", frame);
+            return;
+          }
+
+          const headX = cx + lean, torsoX = cx + Math.round(lean * 0.5);
+          const scaleW = isBoss ? 1.18 : 1.0;
+
+          // Wings or Cape behind
+          if (hasWings) {
+            const w = new PartMask(S);
+            const wy = 28 + bob;
+            w.fillTriangle(torsoX - 5, wy, torsoX - 22, wy - 12 + (frame % 2) * 3, torsoX - 15, wy + 8, a === "tower_boss" ? 7 : 10);
+            w.fillTriangle(torsoX + 5, wy, torsoX + 22, wy - 12 + (frame % 2) * 3, torsoX + 15, wy + 8, a === "tower_boss" ? 7 : 10);
+            w.commit(fb, pal.body, pal, { secondary: pal.leather });
+          } else if (hasCape) {
+            const cp = new PartMask(S);
+            cp.fillTriangle(torsoX - 7, 29 + bob, torsoX + 7, 29 + bob, torsoX - 12, 50 + bob, 10);
+            cp.commit(fb, pal.body, pal, { secondary: pal.leather });
+          }
+
+          // Legs
+          const legs = new PartMask(S);
+          legs.drawLine(torsoX - 4, 41 + bob, torsoX - 4 + lLeg, 54, 1, isOrc || isBoss ? 4 : 3);
+          legs.drawLine(torsoX + 4, 41 + bob, torsoX + 4 + rLeg, 54, 1, isOrc || isBoss ? 4 : 3);
+          legs.commit(fb, pal.body, pal);
+
+          // Torso
+          const torso = new PartMask(S);
+          torso.fillEllipse(torsoX, 35 + bob, Math.round(8 * scaleW), 7, 11);
+          if (isBoss || a === "knight" || a === "sentinel") {
+            torso.fillRect(torsoX - 10, 27 + bob, 5, 5, 12); // pauldrons
+            torso.fillRect(torsoX + 6, 27 + bob, 5, 5, 12);
+          }
+          torso.fillRect(torsoX - 7, 37 + bob, 15, 2, 10);
+          torso.set(torsoX, 37 + bob, 7); // belt gem
+          torso.commit(fb, pal.body, pal, { secondary: a === "knight" || a === "sentinel" ? pal.steel : pal.leather });
+
+          // Head
+          const headY = (isGoblin ? 23 : 20) + bob;
+          const head = new PartMask(S);
+          if (isGoblin) {
+            head.fillTriangle(headX - 6, headY - 2, headX - 15, headY - 6, headX - 6, headY + 2, 1);
+            head.fillTriangle(headX + 6, headY - 2, headX + 15, headY - 6, headX + 6, headY + 2, 1);
+          }
+          head.fillEllipse(headX, headY, isOrc || isBoss ? 8 : 7, 6.5, 1);
+          if (isOrc) {
+            head.set(headX - 3, headY + 3, 6); // tusks
+            head.set(headX + 3, headY + 3, 6);
+          }
+          head.commit(fb, pal.body, pal);
+          drawEyes(fb, headX - 3, headY - 1, headX + 3, headY - 1, pal, eye);
+
+          drawAccessory(fb, { x: headX, y: headY - 6, spread: 5 }, mod.acc, pal, false);
+
+          // Front Arm + Weapon
+          let hx = torsoX + 9, hy = 38 + bob;
+          if (wp === "windup") { hx = torsoX + 2; hy = 27 + bob; }
+          else if (wp === "strike") { hx = torsoX + 12; hy = 34 + bob; }
+          const arm = new PartMask(S);
+          arm.drawLine(torsoX + 6, 30 + bob, hx, hy, 1, 3);
+          arm.commit(fb, pal.body, pal);
+          drawCreatureWeapon(fb, { x: hx, y: hy }, mod.wpn, pal, wp, frame);
+
+          if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, torsoX, 30 + bob, pal); }
+          return;
+        }
+
+        // 6) GOLEM / YETI (golem_pasir, yeti_salju)
+        if (a === "golem" || a === "yeti") {
+          let cx = 31, bob = 0, lLeg = 0, rLeg = 0, wp = "ready", dead = false, flash = false, eye = "fierce";
+          if (row === 0) bob = [0, 0, 1, 1][frame];
+          else if (row === 1) { lLeg = [-2, 0, 2, 0][frame]; rLeg = -lLeg; bob = [0, -1, 0, -1][frame]; cx = 31 + [0, 1, 1, 0][frame]; }
+          else if (row === 2) {
+            if (frame === 0) { bob = -2; wp = "windup"; }
+            else if (frame === 1 || frame === 2) { cx = 34; bob = 2; wp = "strike"; }
+          } else {
+            if (frame === 0) { cx = 27; flash = true; eye = "blink"; }
+            else if (frame === 1) { bob = 4; eye = "blink"; }
+            else { dead = true; wp = "fallen"; eye = "x"; }
+          }
+          if (dead && frame === 3) {
+            const r = new PartMask(S);
+            r.fillEllipse(cx - 7, 51, 7, 5, 1);
+            r.fillEllipse(cx + 6, 51, 8, 5, 2);
+            r.fillEllipse(cx, 46, 7, 5, 1);
+            r.set(cx, 46, 8);
+            r.commit(fb, pal.body, pal);
+            drawAccessory(fb, { x: cx, y: 41, spread: 5 }, mod.acc, pal, true);
+            return;
+          }
+          const m = new PartMask(S);
+          m.fillRect(cx - 10 + lLeg, 41 + bob, 7, 14 - bob, 1);
+          m.fillRect(cx + 3 + rLeg, 41 + bob, 7, 14 - bob, 1);
+          m.fillEllipse(cx, 31 + bob, 13, 12, 1);
+          m.fillRect(cx - 15, 21 + bob, 9, 8, 3);
+          m.fillRect(cx + 6, 21 + bob, 9, 8, 1);
+          if (a === "golem") {
+            m.fillRect(cx - 2, 29 + bob, 5, 5, 5);
+            m.set(cx, 31 + bob, 8);
+          }
+          m.fillRect(cx - 6, 14 + bob, 13, 9, 1);
+          m.commit(fb, pal.body, pal);
+          drawEyes(fb, cx - 3, 18 + bob, cx + 3, 18 + bob, pal, eye);
+          drawAccessory(fb, { x: cx, y: 14 + bob, spread: 5 }, mod.acc, pal, false);
+          let fx = cx + 13, fy = 33 + bob;
+          if (wp === "windup") { fx = cx + 8; fy = 18 + bob; }
+          else if (wp === "strike") { fx = cx + 17; fy = 34 + bob; }
+          const fa = new PartMask(S);
+          fa.drawLine(cx + 11, 24 + bob, fx, fy, 1, 5);
+          fa.fillRect(fx - 3, fy - 2, 7, 7, 1);
+          fa.commit(fb, pal.body, pal);
+          drawCreatureWeapon(fb, { x: fx + 2, y: fy + 2 }, mod.wpn, pal, wp, frame);
+          if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, cx, 28 + bob, pal); }
+          return;
+        }
+
+        // 7) DRAGONS (naga_kecil & world_boss_kota_2 Naga Kegelapan)
+        const isWorldBoss = a === "dark_dragon";
+        let cx = 30, cy = isWorldBoss ? 32 : 34, wp = "ready", dead = false, flash = false, eye = "fierce", wingY = 0;
+        if (row === 0) { cy += [-1, 0, 1, 0][frame]; wingY = [-4, 0, 3, 0][frame]; }
+        else if (row === 1) { cx += [0, 2, 3, 1][frame]; wingY = [-6, 2, -5, 2][frame]; }
+        else if (row === 2) {
+          if (frame === 0) { cx -= 3; wingY = -6; wp = "windup"; }
+          else if (frame === 1 || frame === 2) { cx += 4; wingY = 2; wp = "strike"; }
+        } else {
+          if (frame === 0) { cx -= 4; flash = true; eye = "blink"; }
+          else if (frame === 1) { cy += 5; eye = "blink"; }
+          else { dead = true; eye = "x"; wp = "fallen"; }
+        }
+
+        if (dead && frame === 3) {
+          const ko = new PartMask(S);
+          ko.fillEllipse(cx - 4, 51, 13, 6, 1);
+          ko.fillEllipse(cx + 10, 49, 6, 5, 1);
+          ko.fillTriangle(cx - 12, 47, cx - 22, 53, cx - 6, 54, 10);
+          ko.commit(fb, pal.body, pal, { secondary: pal.leather });
+          drawEyes(fb, cx + 10, 48, cx + 13, 48, pal, "x");
+          drawAccessory(fb, { x: cx + 10, y: 44, spread: 4 }, mod.acc, pal, true);
+          return;
+        }
+
+        // Massive Dragon Wings
+        const w = new PartMask(S);
+        const wSpan = isWorldBoss ? 25 : 20;
+        w.fillTriangle(cx - 3, cy - 2, cx - wSpan, cy - 16 + wingY, cx - 10, cy + 7, 10);
+        w.fillTriangle(cx + 3, cy - 2, cx + wSpan, cy - 16 + wingY, cx + 10, cy + 7, 11);
+        w.drawLine(cx - 3, cy - 2, cx - wSpan, cy - 16 + wingY, 3);
+        w.drawLine(cx + 3, cy - 2, cx + wSpan, cy - 16 + wingY, 3);
+        w.commit(fb, pal.body, pal, { secondary: pal.leather });
+
+        // Dragon Tail, Torso, Neck & Snout
+        const dr = new PartMask(S);
+        dr.drawLine(cx - 7, cy + 7, cx - 20, cy + 12 + (frame % 2), 1, 4);
+        dr.fillTriangle(cx - 19, cy + 10, cx - 24, cy + 13, cx - 18, cy + 15, 7); // tail barb
+        dr.fillEllipse(cx, cy + 4, isWorldBoss ? 11 : 9, isWorldBoss ? 10 : 8, 1);
+        // Chest core for Naga Kegelapan
+        if (isWorldBoss) {
+          dr.fillEllipse(cx + 2, cy + 4, 3, 4, 8);
+        }
+        // Legs
+        dr.fillRect(cx - 7, cy + 11, 5, 8, 2);
+        dr.fillRect(cx + 2, cy + 11, 5, 8, 1);
+        // Neck & Head
+        const hx = cx + 6, hy = cy - 10;
+        dr.drawLine(cx + 3, cy - 3, hx, hy, 1, 5);
+        dr.fillEllipse(hx, hy, 7, 5, 1);
+        dr.fillRect(hx + 4, hy - 2, 7, 4, 1); // snout
+        dr.commit(fb, pal.body, pal);
+
+        drawEyes(fb, hx + 1, hy - 1, hx + 4, hy - 1, pal, eye);
+        drawAccessory(fb, { x: hx - 1, y: hy - 5, spread: 4 }, mod.acc, pal, false);
+        drawCreatureWeapon(fb, { x: cx + 10, y: cy + 5 }, mod.wpn, pal, wp, frame);
+
+        // Dragon Fire / Dark Shadow Breath Attack VFX
+        if (wp === "strike") {
+          const br = new PartMask(S);
+          const bx = hx + 11, by = hy + 1;
+          br.fillTriangle(bx, by, bx + 16, by - 6, bx + 16, by + 7, 1);
+          br.fillEllipse(bx + 11, by, 4, 4, 3);
+          br.commit(fb, isWorldBoss ? pal.accent : pal.fire, pal);
+        }
+        if (flash) { fb.tintFlash(pal.flash, 0.5); drawHitSparks(fb, cx, cy, pal); }
+      }
+
+      // ============================================================
+      // 7. WEAPON, ARMOR & ITEM ICON RENDERERS (76 ASSETS)
+      // ============================================================
+      function renderIcon(asset, fb, pal) {
+        const S = fb.size;
+        const m = new PartMask(S);
+        const a = asset.arch;
+        const tier = asset.tier || 1;
+
+        // --- WEAPONS ---
+        if (a === "wpn_sword" || a === "wpn_dragonblade" || a === "wpn_excalibur") {
+          const thick = a === "wpn_sword" ? 3 : 4;
+          // Diagonal blade from bottom-left (14,50) to top-right (50,14)
+          m.drawLine(14, 50, 21, 43, 10, 2); // grip
+          m.fillEllipse(13, 51, 2.5, 2.5, 12); // pommel
+          // Crossguard
+          if (a === "wpn_excalibur") {
+            m.drawLine(16, 36, 28, 48, 12, 3);
+            m.drawLine(14, 34, 18, 38, 8, 2);
+            m.drawLine(28, 48, 30, 50, 8, 2);
+          } else if (a === "wpn_dragonblade") {
+            m.drawLine(16, 37, 27, 48, 11, 3);
+            m.fillTriangle(19, 39, 13, 33, 21, 36, 8);
+          } else {
+            m.drawLine(17, 38, 26, 47, 11, 2);
+          }
+          // Blade
+          m.drawLine(23, 41, 49, 15, 1, thick);
+          m.drawLine(24, 40, 51, 13, 3, 1); // edge shine
+          if (tier >= 4) m.drawLine(26, 38, 44, 20, 8, 1); // glowing fuller
+          m.set(52, 12, 6);
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          if (tier >= 5) {
+            fb.plot(40, 12, pal.accent.highlight);
+            fb.plot(53, 24, pal.accent.highlight);
+          }
+          return;
+        }
+
+        if (a === "wpn_staff" || a === "wpn_scepter" || a === "wpn_oakwand") {
+          m.drawLine(14, 50, 42, 22, 11, 2);
+          if (a === "wpn_oakwand") {
+            m.fillTriangle(35, 25, 31, 18, 38, 21, 8); // leaf
+            m.fillTriangle(39, 28, 46, 27, 41, 32, 8);
+            m.fillEllipse(45, 19, 5, 5, 7);
+            m.set(44, 17, 6);
+          } else if (a === "wpn_scepter") {
+            m.drawLine(37, 17, 47, 27, 12, 2); // crescent cradle
+            m.fillEllipse(46, 18, 6, 6, 7);
+            m.fillEllipse(45, 17, 3, 3, 8);
+            m.set(44, 16, 6);
+          } else {
+            m.fillEllipse(45, 19, 5, 6, 7);
+            m.set(44, 17, 6);
+            m.drawLine(40, 24, 44, 28, 12, 2);
+          }
+          m.commit(fb, pal.body, pal, { secondary: a === "wpn_oakwand" ? pal.wood : pal.gold });
+          return;
+        }
+
+        if (a === "wpn_grimoire") {
+          // Bound Inferno Spellbook
+          m.fillRect(15, 14, 34, 38, 1);
+          m.fillRect(15, 14, 6, 38, 2); // spine
+          m.fillRect(21, 16, 26, 34, 4);
+          m.fillRect(17, 16, 30, 2, 12); // gold corner trim
+          m.fillRect(17, 48, 30, 2, 12);
+          // Flame sigil on cover
+          m.fillEllipse(34, 34, 7, 8, 7);
+          m.fillTriangle(30, 32, 34, 21, 38, 32, 8);
+          m.set(34, 32, 6);
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          return;
+        }
+
+        if (a === "wpn_harp") {
+          m.drawLine(14, 50, 36, 28, 11, 2);
+          // Winged Golden Harp Frame
+          m.drawLine(34, 30, 48, 14, 1, 3);
+          m.drawLine(34, 30, 48, 34, 1, 2);
+          m.drawLine(48, 14, 48, 34, 3, 2);
+          // Glowing strings
+          m.drawLine(39, 25, 39, 31, 8);
+          m.drawLine(43, 20, 43, 32, 8);
+          m.drawLine(46, 17, 46, 33, 6);
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          return;
+        }
+
+        if (a === "wpn_relic") {
+          // Radiant Divine Sun-Cross Relic
+          m.fillEllipse(32, 27, 14, 14, 8); // outer sun halo
+          m.fillEllipse(32, 27, 9, 9, 1);
+          m.fillRect(30, 12, 5, 38, 3); // vertical cross
+          m.fillRect(20, 24, 24, 5, 3); // horizontal cross
+          m.fillEllipse(32, 26, 4, 4, 6);
+          m.fillRect(24, 48, 16, 4, 12); // pedestal base
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          return;
+        }
+
+        if (a === "wpn_hammer" || a === "wpn_titan_hammer") {
+          m.drawLine(14, 50, 40, 24, 11, 3); // haft
+          // Massive hammer head
+          m.fillRect(28, 12, 22, 14, 1);
+          m.fillRect(26, 14, 4, 10, 12);
+          m.fillRect(48, 14, 4, 10, 12);
+          if (a === "wpn_titan_hammer") {
+            m.fillTriangle(32, 12, 39, 6, 46, 12, 8);
+            m.fillRect(35, 16, 8, 6, 7);
+          }
+          m.commit(fb, pal.body, pal, { secondary: pal.steel });
+          return;
+        }
+
+        if (a === "wpn_shield") {
+          // Tower / Kite Shield
+          m.fillEllipse(32, 29, 16, 19, 1);
+          m.fillRect(16, 13, 32, 14, 1);
+          m.fillEllipse(32, 30, 11, 13, 2);
+          m.fillRect(29, 16, 6, 28, 12); // cross trim
+          m.fillRect(20, 26, 24, 5, 12);
+          m.fillEllipse(32, 28, 4, 4, 8); // center gem
+          m.commit(fb, pal.body, pal, { secondary: tier >= 4 ? pal.gold : pal.steel });
+          return;
+        }
+
+        // --- ARMORS (Warrior, Mage, Healer, Tank) ---
+        if (a.startsWith("arm_")) {
+          const isMage = a === "arm_mage";
+          const isHealer = a === "arm_healer";
+          const isTank = a === "arm_tank";
+          // Shoulders / Pauldrons
+          if (isTank || a === "arm_warrior") {
+            m.fillEllipse(17, 22, 7, 6, tier >= 3 ? 12 : 3);
+            m.fillEllipse(47, 22, 7, 6, tier >= 3 ? 12 : 1);
+          } else {
+            m.fillEllipse(20, 23, 6, 5, 1);
+            m.fillEllipse(44, 23, 6, 5, 1);
+          }
+          // Neck opening
+          m.fillRect(24, 14, 16, 4, 10);
+          // Torso
+          m.fillRect(20, 18, 24, 22, 1);
+          if (isMage || isHealer) {
+            // Flared lower robe skirt
+            m.fillTriangle(20, 38, 44, 38, 49, 52, 1);
+            m.fillTriangle(20, 38, 15, 52, 49, 52, 2);
+            m.fillRect(29, 18, 6, 34, 8); // center tabard/sash
+          } else {
+            // Plate chestplate + waist tassets
+            m.fillRect(19, 36, 26, 4, 10); // belt
+            m.fillRect(29, 36, 6, 4, 12); // buckle
+            m.fillRect(21, 40, 9, 10, 2); // left tasset
+            m.fillRect(34, 40, 9, 10, 2); // right tasset
+            if (tier >= 3) m.fillEllipse(32, 27, 4, 4, 8); // chest crest
+          }
+          m.commit(fb, pal.body, pal, { secondary: tier >= 4 ? pal.gold : pal.steel });
+          return;
+        }
+
+        // --- ITEMS, CHESTS, FOODS & CRYSTALS ---
+        if (a === "chest" || a === "boss_chest") {
+          m.fillRect(13, 22, 38, 28, 1); // chest body
+          m.fillEllipse(32, 22, 19, 7, 3); // domed lid
+          m.fillRect(13, 30, 38, 3, 5); // lid seam
+          m.fillRect(18, 17, 4, 33, 11); // vertical strap L
+          m.fillRect(42, 17, 4, 33, 11); // vertical strap R
+          m.fillRect(29, 27, 6, 8, 12); // lock plate
+          m.set(32, 31, 8);
+          if (a === "boss_chest") {
+            m.fillTriangle(15, 20, 8, 10, 20, 17, 8); // boss horns
+            m.fillTriangle(49, 20, 56, 10, 44, 17, 8);
+          }
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          return;
+        }
+
+        if (a === "roti") {
+          m.fillEllipse(32, 34, 18, 11, 1);
+          m.fillEllipse(32, 38, 17, 6, 2);
+          m.drawLine(23, 27, 26, 33, 8, 2); // score marks
+          m.drawLine(31, 26, 34, 32, 8, 2);
+          m.drawLine(39, 27, 42, 33, 8, 2);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "kentang") {
+          m.fillEllipse(32, 41, 18, 7, 11); // plate
+          m.fillEllipse(25, 34, 8, 6, 1);
+          m.fillEllipse(38, 35, 8, 6, 1);
+          m.fillEllipse(32, 29, 8, 6, 3);
+          m.set(31, 26, 8); m.set(33, 27, 8); // herb garnish
+          m.commit(fb, pal.body, pal, { secondary: pal.steel });
+          return;
+        }
+
+        if (a === "jagung") {
+          m.fillEllipse(32, 30, 8, 17, 1);
+          // Grill char lines
+          for (let y = 20; y <= 40; y += 5) m.drawLine(26, y, 38, y + 2, 5);
+          // Green husks at base
+          m.fillTriangle(23, 36, 18, 49, 32, 48, 8);
+          m.fillTriangle(41, 36, 46, 49, 32, 48, 7);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "daging") {
+          m.drawLine(14, 46, 46, 18, 8, 4); // bone
+          m.fillEllipse(13, 47, 3, 3, 6);
+          m.fillEllipse(48, 17, 3, 3, 6);
+          m.fillEllipse(30, 32, 13, 9, 1); // juicy roast meat
+          m.set(26, 28, 3); m.set(27, 28, 3);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "sup_kristal") {
+          m.fillEllipse(32, 38, 18, 11, 11); // bowl
+          m.fillEllipse(32, 33, 15, 6, 1); // green glowing soup
+          m.fillTriangle(26, 32, 29, 24, 32, 32, 3); // crystal chunk
+          m.fillTriangle(34, 33, 38, 26, 41, 33, 6);
+          m.commit(fb, pal.body, pal, { secondary: pal.wood });
+          return;
+        }
+
+        if (a === "sandwich") {
+          m.fillEllipse(32, 42, 16, 6, 2); // bottom bread
+          m.fillRect(17, 36, 30, 4, 8); // green lettuce/herb
+          m.fillEllipse(32, 33, 15, 4, 3); // potato patty
+          m.fillEllipse(32, 27, 16, 7, 1); // top bread
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "potion") {
+          m.fillRect(28, 12, 8, 6, 11); // cork
+          m.fillRect(27, 18, 10, 8, 6); // glass neck
+          m.fillEllipse(32, 38, 14, 14, 1); // flask body
+          m.fillEllipse(26, 34, 3, 5, 6); // glass shine
+          m.commit(fb, pal.body, pal, { secondary: pal.wood });
+          return;
+        }
+
+        if (a === "batu_tempa") {
+          m.fillEllipse(32, 34, 17, 14, 1);
+          m.drawLine(22, 28, 34, 36, 8, 2); // glowing magma forge vein
+          m.drawLine(34, 36, 42, 27, 7, 2);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "crystal") {
+          m.fillTriangle(20, 46, 13, 24, 27, 46, 2); // left shard
+          m.fillTriangle(44, 46, 51, 22, 37, 46, 1); // right shard
+          m.fillTriangle(24, 48, 32, 12, 40, 48, 1); // tall center shard
+          m.drawLine(32, 15, 29, 36, 8, 2);
+          m.set(32, 18, 6);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "ticket") {
+          m.fillRect(12, 20, 40, 24, 1);
+          m.fillRect(14, 22, 36, 20, 3);
+          m.fillEllipse(32, 32, 6, 6, 7); // crimson wax seal
+          m.set(32, 32, 8);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "seed") {
+          m.fillEllipse(32, 37, 13, 13, 1); // pouch
+          m.fillRect(27, 21, 10, 5, 2);
+          m.fillEllipse(30, 17, 3, 5, 8); // golden wheat sprouts
+          m.fillEllipse(36, 18, 3, 5, 7);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "pet_box") {
+          m.fillRect(16, 20, 32, 30, 1);
+          m.fillRect(30, 20, 4, 30, 8); // ribbon
+          m.fillRect(16, 32, 32, 4, 8);
+          m.fillEllipse(27, 17, 5, 3, 7);
+          m.fillEllipse(37, 17, 5, 3, 7);
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "scroll") {
+          m.fillRect(16, 16, 32, 32, 1);
+          m.fillRect(13, 14, 38, 6, 12); // top roller
+          m.fillRect(13, 44, 38, 6, 12); // bottom roller
+          m.fillEllipse(32, 32, 6, 6, 8); // mount emblem seal
+          m.commit(fb, pal.body, pal, { secondary: pal.gold });
+          return;
+        }
+
+        if (a === "loot_bag") {
+          m.fillEllipse(32, 38, 15, 13, 1);
+          m.fillRect(26, 21, 12, 6, 1);
+          m.fillRect(25, 26, 14, 2, 8); // gold tie cord
+          m.fillEllipse(38, 44, 4, 3, 7); // spilled gold coin
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+
+        if (a === "tombstone") {
+          m.fillRect(19, 24, 26, 26, 1);
+          m.fillEllipse(32, 24, 13, 10, 1);
+          m.fillRect(30, 20, 4, 14, 5); // carved cross
+          m.fillRect(25, 25, 14, 4, 5);
+          m.fillRect(15, 48, 34, 5, 2); // base slab
+          m.fillEllipse(21, 47, 4, 2, 8); // moss patch
+          m.commit(fb, pal.body, pal);
+          return;
+        }
+      }
+
+      // ============================================================
+      // 8. SPRITE SHEET RENDERER & ZERO-DEPENDENCY ZIP BUILDER
+      // ============================================================
+      function renderAssetToCanvas(asset, targetCanvas, frameSize, opts = {}) {
+        const pal = buildPalette(opts.bodyColor || asset.body, opts.accentColor || asset.accent);
+        const ctx = targetCanvas.getContext("2d", { alpha: true });
+        ctx.imageSmoothingEnabled = false;
+
+        if (asset.animated) {
+          targetCanvas.width = frameSize * 4;
+          targetCanvas.height = frameSize * 4;
+          ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+          for (let row = 0; row < 4; row++) {
+            for (let col = 0; col < 4; col++) {
+              const fb = new FrameBuffer(frameSize);
+              renderCreature(asset, fb, row, col, pal);
+              ctx.putImageData(fb.toImageData(), col * frameSize, row * frameSize);
+            }
+          }
+        } else {
+          targetCanvas.width = frameSize;
+          targetCanvas.height = frameSize;
+          ctx.clearRect(0, 0, frameSize, frameSize);
+          const fb = new FrameBuffer(frameSize);
+          renderIcon(asset, fb, pal);
+          ctx.putImageData(fb.toImageData(), 0, 0);
+        }
+      }
+
+      function renderCurrentSheet() {
+        const a = state.selected;
+        renderAssetToCanvas(a, sheetCanvas, state.frameSize, {
+          bodyColor: state.bodyColor,
+          accentColor: state.accentColor
+        });
+
+        const w = sheetCanvas.width, h = sheetCanvas.height;
+        elBannerPath.textContent = `public/assets/${a.dir}/${a.id}`;
+        elBannerMeta.textContent = `${a.label} • ${a.animated ? `Sprite Sheet 4×4 (${w}×${h} px @ ${state.frameSize}px/frame)` : `Icon Tunggal (${w}×${h} px)`} • Transparan Alpha=0`;
+        elSheetDimBadge.textContent = `${w}×${h} px`;
+
+        previewCanvas.width = state.frameSize;
+        previewCanvas.height = state.frameSize;
+
+        drawGridOverlay();
+        renderPreviewFrame();
+      }
+
+      function drawGridOverlay() {
+        gridCtx.clearRect(0, 0, 512, 512);
+        if (!state.showGrid || !state.selected.animated) return;
+        gridCtx.save();
+        gridCtx.strokeStyle = "rgba(88, 166, 255, 0.35)";
+        gridCtx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          const p = i * 128 + 0.5;
+          gridCtx.beginPath(); gridCtx.moveTo(p, 0); gridCtx.lineTo(p, 512); gridCtx.stroke();
+          gridCtx.beginPath(); gridCtx.moveTo(0, p); gridCtx.lineTo(512, p); gridCtx.stroke();
+        }
+        gridCtx.strokeStyle = "rgba(88, 166, 255, 0.85)";
+        gridCtx.lineWidth = 2;
+        gridCtx.strokeRect(1, state.currentRow * 128 + 1, 510, 126);
+
+        gridCtx.font = "bold 11px Segoe UI, sans-serif";
+        for (let r = 0; r < 4; r++) {
+          const lbl = `R${r + 1}: ${ROW_NAMES[r]}`;
+          const tw = gridCtx.measureText(lbl).width;
+          gridCtx.fillStyle = "rgba(12, 16, 23, 0.8)";
+          gridCtx.fillRect(6, r * 128 + 6, tw + 10, 18);
+          gridCtx.fillStyle = r === state.currentRow ? "#79c0ff" : "#c9d1d9";
+          gridCtx.fillText(lbl, 11, r * 128 + 19);
+        }
+        gridCtx.restore();
+      }
+
+      function renderPreviewFrame() {
+        const fs = state.frameSize;
+        previewCtx.clearRect(0, 0, fs, fs);
+        previewCtx.imageSmoothingEnabled = false;
+        if (state.selected.animated) {
+          previewCtx.drawImage(sheetCanvas, state.currentCol * fs, state.currentRow * fs, fs, fs, 0, 0, fs, fs);
+          elFrameBadge.textContent = `${ROW_NAMES[state.currentRow]} • ${state.currentCol + 1}/4`;
+        } else {
+          previewCtx.drawImage(sheetCanvas, 0, 0, fs, fs, 0, 0, fs, fs);
+          elFrameBadge.textContent = `Icon ${fs}×${fs}`;
+        }
+      }
+
+      // --- Pure JS PKZIP Builder (Method 0 Store + CRC32) ---
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZip(files) {
+        const enc = new TextEncoder();
+        const locals = [];
+        const centrals = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = enc.encode(f.path);
+          const data = f.data;
+          const crc = crc32(data);
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8
+          lv.setUint16(8, 0, true); // Store
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, data.length, true);
+          lv.setUint32(22, data.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, data.length, true);
+          cv.setUint32(24, data.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+
+          locals.push(lh, data);
+          centrals.push(ch);
+          offset += lh.length + data.length;
+        }
+
+        const centralSize = centrals.reduce((s, b) => s + b.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        const total = offset + centralSize + 22;
+        const out = new Uint8Array(total);
+        let pos = 0;
+        for (const b of locals) { out.set(b, pos); pos += b.length; }
+        for (const b of centrals) { out.set(b, pos); pos += b.length; }
+        out.set(eocd, pos);
+        return new Blob([out], { type: "application/zip" });
+      }
+
+      function canvasToPngBytes(canvas) {
+        const b64 = canvas.toDataURL("image/png").split(",")[1];
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      function extractAnimatedZipEntries(asset, sourceCanvas, frameSize, basePrefix) {
+        const entries = [];
+        const baseName = asset.id.replace(".png", "");
+        entries.push({ path: `${basePrefix}${asset.id}`, data: canvasToPngBytes(sourceCanvas) });
+
+        if (asset.animated) {
+          const stripCanvas = document.createElement("canvas");
+          stripCanvas.width = frameSize * 4;
+          stripCanvas.height = frameSize;
+          const sCtx = stripCanvas.getContext("2d", { alpha: true });
+          sCtx.imageSmoothingEnabled = false;
+
+          const frameCanvas = document.createElement("canvas");
+          frameCanvas.width = frameSize;
+          frameCanvas.height = frameSize;
+          const fCtx = frameCanvas.getContext("2d", { alpha: true });
+          fCtx.imageSmoothingEnabled = false;
+
+          const subDir = `${basePrefix}${baseName}_animations/`;
+          for (let r = 0; r < 4; r++) {
+            sCtx.clearRect(0, 0, stripCanvas.width, stripCanvas.height);
+            sCtx.drawImage(sourceCanvas, 0, r * frameSize, frameSize * 4, frameSize, 0, 0, frameSize * 4, frameSize);
+            entries.push({ path: `${subDir}${ROW_FILES[r]}.png`, data: canvasToPngBytes(stripCanvas) });
+
+            for (let c = 0; c < 4; c++) {
+              fCtx.clearRect(0, 0, frameSize, frameSize);
+              fCtx.drawImage(sourceCanvas, c * frameSize, r * frameSize, frameSize, frameSize, 0, 0, frameSize, frameSize);
+              entries.push({ path: `${subDir}frames/${ROW_FILES[r]}_${c}.png`, data: canvasToPngBytes(frameCanvas) });
+            }
+          }
+          const manifest = JSON.stringify({
+            asset: asset.id,
+            frameSize,
+            sheetSize: `${frameSize * 4}x${frameSize * 4}`,
+            animations: { idle: { row: 0, frames: 4 }, walk: { row: 1, frames: 4 }, attack: { row: 2, frames: 4 }, hurt_die: { row: 3, frames: 4 } }
+          }, null, 2);
+          entries.push({ path: `${subDir}manifest.json`, data: new TextEncoder().encode(manifest) });
+        }
+        return entries;
+      }
+
+      function triggerDownload(blobOrUrl, filename) {
+        const a = document.createElement("a");
+        const isBlob = blobOrUrl instanceof Blob;
+        a.href = isBlob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+        a.download = filename;
+        a.click();
+        if (isBlob) setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+
+      // ============================================================
+      // 9. UI LIST, EVENTS & ANIMATION LOOP
+      // ============================================================
+      function renderAssetList() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = ASSETS.filter((a) => {
+          const matchCat = state.catFilter === "all" || a.cat === state.catFilter;
+          const matchQ = !q || a.id.toLowerCase().includes(q) || a.label.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        elCountBadge.textContent = `${filtered.length} / ${ASSETS.length}`;
+        elAssetList.innerHTML = "";
+
+        for (const asset of filtered) {
+          const row = document.createElement("div");
+          row.className = `asset-item ${asset.id === state.selected.id ? "active" : ""}`;
+          row.innerHTML = `<span class="asset-name">${asset.id}</span><span class="asset-sub">${asset.label}</span>`;
+          row.addEventListener("click", () => selectAsset(asset));
+          elAssetList.appendChild(row);
+        }
+      }
+
+      function selectAsset(asset) {
+        state.selected = asset;
+        state.bodyColor = asset.body;
+        state.accentColor = asset.accent;
+        elBodyPicker.value = asset.body;
+        elAccentPicker.value = asset.accent;
+        elBodyHex.textContent = asset.body;
+        elAccentHex.textContent = asset.accent;
+
+        if (asset.recSize) {
+          state.frameSize = asset.recSize;
+          elFrameSize.value = String(asset.recSize);
+          syncQuickSizeBtns();
+        }
+        renderAssetList();
+        renderCurrentSheet();
+      }
+
+      function syncQuickSizeBtns() {
+        document.querySelectorAll("[data-quick-size]").forEach((b) => {
+          b.classList.toggle("active", parseInt(b.dataset.quickSize, 10) === state.frameSize);
+        });
+      }
+
+      function setFrameSize(sz) {
+        state.frameSize = sz;
+        elFrameSize.value = String(sz);
+        syncQuickSizeBtns();
+        renderCurrentSheet();
+      }
+
+      elSearch.addEventListener("input", () => { state.search = elSearch.value; renderAssetList(); });
+
+      document.getElementById("catTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-cat]");
+        if (!btn) return;
+        state.catFilter = btn.dataset.cat;
+        document.querySelectorAll("#catTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAssetList();
+      });
+
+      elFrameSize.addEventListener("change", () => setFrameSize(parseInt(elFrameSize.value, 10)));
+      document.querySelectorAll("[data-quick-size]").forEach((b) => {
+        b.addEventListener("click", () => setFrameSize(parseInt(b.dataset.quickSize, 10)));
+      });
+
+      elBodyPicker.addEventListener("input", () => {
+        state.bodyColor = elBodyPicker.value;
+        elBodyHex.textContent = state.bodyColor;
+        renderCurrentSheet();
+      });
+
+      elAccentPicker.addEventListener("input", () => {
+        state.accentColor = elAccentPicker.value;
+        elAccentHex.textContent = state.accentColor;
+        renderCurrentSheet();
+      });
+
+      elAccSelect.addEventListener("change", () => { state.accessory = elAccSelect.value; renderCurrentSheet(); });
+      elWpnSelect.addEventListener("change", () => { state.weaponOverride = elWpnSelect.value; renderCurrentSheet(); });
+      elToggleOutline.addEventListener("change", () => { state.outline = elToggleOutline.checked; renderCurrentSheet(); });
+      elToggleGrid.addEventListener("change", () => { state.showGrid = elToggleGrid.checked; drawGridOverlay(); });
+
+      document.getElementById("btnResetAssetColors").addEventListener("click", () => {
+        state.accessory = "auto"; elAccSelect.value = "auto";
+        state.weaponOverride = "auto"; elWpnSelect.value = "auto";
+        selectAsset(state.selected);
+      });
+
+      function setAnimMode(mode) {
+        state.animMode = String(mode);
+        state.currentCol = 0;
+        if (mode !== "cycle") state.currentRow = parseInt(mode, 10);
+        else { cycleStep = 0; state.currentRow = 0; }
+        document.querySelectorAll("#animTabs button").forEach((b) => b.classList.toggle("active", b.dataset.anim === state.animMode));
+        drawGridOverlay();
+        renderPreviewFrame();
+      }
+
+      document.getElementById("animTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-anim]");
+        if (btn) setAnimMode(btn.dataset.anim);
+      });
+
+      sheetCanvas.addEventListener("click", (e) => {
+        if (!state.selected.animated) return;
+        const rect = sheetCanvas.getBoundingClientRect();
+        const r = clamp(Math.floor(((e.clientY - rect.top) / rect.height) * 4), 0, 3);
+        setAnimMode(r);
+      });
+
+      btnPlayPause.addEventListener("click", () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? "⏸ Pause" : "▶ Play";
+      });
+
+      elFpsRange.addEventListener("input", () => {
+        state.fps = parseInt(elFpsRange.value, 10);
+        elFpsVal.textContent = state.fps;
+      });
+
+      document.querySelectorAll("[data-bg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          elPreviewStage.className = `preview-stage ${btn.dataset.bg}`;
+          document.querySelectorAll("[data-bg]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Randomize
+      document.getElementById("btnRandom").addEventListener("click", () => {
+        const rand = ASSETS[Math.floor(Math.random() * ASSETS.length)];
+        selectAsset(rand);
+      });
+
+      // Download Single PNG
+      document.getElementById("btnDownloadPng").addEventListener("click", () => {
+        triggerDownload(sheetCanvas.toDataURL("image/png"), state.selected.id);
+        showToast(`Disimpan: ${state.selected.id} (${sheetCanvas.width}×${sheetCanvas.height} px)`);
+      });
+
+      // Download Current Asset ZIP (Separated Animations)
+      document.getElementById("btnDownloadZipSingle").addEventListener("click", () => {
+        const asset = state.selected;
+        const base = asset.id.replace(".png", "");
+        const entries = extractAnimatedZipEntries(asset, sheetCanvas, state.frameSize, "");
+        if (!asset.animated) {
+          // Include both 32x32 and 64x64 for convenience on static icons
+          const tmp = document.createElement("canvas");
+          renderAssetToCanvas(asset, tmp, 32, { bodyColor: state.bodyColor, accentColor: state.accentColor });
+          entries.push({ path: `32x32/${asset.id}`, data: canvasToPngBytes(tmp) });
+          renderAssetToCanvas(asset, tmp, 64, { bodyColor: state.bodyColor, accentColor: state.accentColor });
+          entries.push({ path: `64x64/${asset.id}`, data: canvasToPngBytes(tmp) });
+        }
+        const zipBlob = buildZip(entries);
+        triggerDownload(zipBlob, `${base}_bundle_${state.frameSize}px.zip`);
+        showToast(`ZIP dibuat: ${entries.length} file (${base}_bundle_${state.frameSize}px.zip)`);
+      });
+
+      // Download ALL 104 Assets ZIP (public/assets/...)
+      document.getElementById("btnDownloadZipAll").addEventListener("click", async () => {
+        const btn = document.getElementById("btnDownloadZipAll");
+        btn.disabled = true;
+        const autoSize = elToggleAutoBatch.checked;
+        const includeSep = elToggleSepBatch.checked;
+        const tmpCanvas = document.createElement("canvas");
+        const allEntries = [];
+
+        for (let i = 0; i < ASSETS.length; i++) {
+          const asset = ASSETS[i];
+          const fs = autoSize
+            ? (asset.recSize ? asset.recSize : asset.animated ? 64 : 32)
+            : state.frameSize;
+
+          renderAssetToCanvas(asset, tmpCanvas, fs);
+          const dirPrefix = `public/assets/${asset.dir}/`;
+
+          if (asset.animated && includeSep) {
+            allEntries.push(...extractAnimatedZipEntries(asset, tmpCanvas, fs, dirPrefix));
+          } else {
+            allEntries.push({ path: `${dirPrefix}${asset.id}`, data: canvasToPngBytes(tmpCanvas) });
+          }
+
+          if (i % 10 === 0) {
+            showToast(`Merender aset ${i + 1}/${ASSETS.length}...`, 5000);
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+
+        const zipBlob = buildZip(allEntries);
+        triggerDownload(zipBlob, `public_assets_complete_${allEntries.length}_files.zip`);
+        btn.disabled = false;
+        showToast(`Selesai! Total ${allEntries.length} file dikemas dalam ZIP.`, 4000);
+      });
+
+      // Animation Loop
+      let lastTime = 0, cycleStep = 0;
+      function tick(ts) {
+        if (state.playing && state.selected.animated) {
+          if (ts - lastTime >= 1000 / state.fps) {
+            lastTime = ts;
+            if (state.animMode === "cycle") {
+              cycleStep = (cycleStep + 1) % 16;
+              state.currentRow = Math.floor(cycleStep / 4);
+              state.currentCol = cycleStep % 4;
+              drawGridOverlay();
+            } else {
+              state.currentRow = parseInt(state.animMode, 10);
+              state.currentCol = (state.currentCol + 1) % 4;
+            }
+            renderPreviewFrame();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Boot
+      renderAssetList();
+      renderCurrentSheet();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
